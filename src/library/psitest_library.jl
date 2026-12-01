@@ -3522,7 +3522,7 @@ end
 
 # c_sys5_uc with its last line (by name) replaced by the two-winding transformer "T" on the
 # same arc, with the line's impedance and rating and a phase shift of 0.
-function build_c_sys5_uc_phase_shifters(;
+function build_c_sys5_uc_phase_shifter(;
     add_forecasts,
     raw_data,
     sys_kwargs...,

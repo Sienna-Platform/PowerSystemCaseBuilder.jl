@@ -114,8 +114,8 @@ end
         @test length(PSY.get_components(PSY.Line, sys)) == length(base_lines) + 1
     end
 
-    @testset "c_sys5_uc_phase_shifters" begin
-        sys = build_system(PSITestSystems, "c_sys5_uc_phase_shifters"; force_build = true)
+    @testset "c_sys5_uc_phase_shifter" begin
+        sys = build_system(PSITestSystems, "c_sys5_uc_phase_shifter"; force_build = true)
         replaced = last(sort!(collect(base_lines); by = PSY.get_name))
         @test isnothing(PSY.get_component(PSY.Line, sys, PSY.get_name(replaced)))
         transformer = PSY.get_component(PSY.TwoWindingTransformer, sys, "T")

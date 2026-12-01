@@ -796,11 +796,11 @@ const SYSTEM_CATALOG = [
         ],
     ),
     SystemDescriptor(;
-        name = "c_sys5_uc_phase_shifters",
-        description = "5-Bus Unit Commitment system with its last line replaced by a phase-shifting transformer",
+        name = "c_sys5_uc_phase_shifter",
+        description = "5-Bus Unit Commitment system with its last line (by name) replaced by one phase-shifting transformer \"T\"",
         category = PSITestSystems,
         raw_data = joinpath(DATA_DIR, "psy_data", "data_5bus_pu.jl"),
-        build_function = build_c_sys5_uc_phase_shifters,
+        build_function = build_c_sys5_uc_phase_shifter,
         supported_arguments = [
             SystemArgument(;
                 name = :add_forecasts,
