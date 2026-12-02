@@ -724,8 +724,8 @@ function build_c_sys5_re_fuel_cost(;
     io_curve =
         PiecewisePointCurve([(0.0, 0.0), (200.0, 2000.0), (400.0, 4800.0), (600.0, 8400.0)])
     operation_cost_brighton.variable_operation_cost =
-        FuelCurve(io_curve, InfrastructureSystems.CommodityUnits.MMBtu, 1.0) # Use PWL for Brighton
-    set_fuel_cost!(c_sys5_re, th_brighton, Deterministic("fuel_cost", forecast_data))
+        EnergyInputCurve(io_curve, InfrastructureSystems.CommodityUnits.MMBtu, 1.0) # Use PWL for Brighton
+    set_energy_input_cost!(c_sys5_re, th_brighton, Deterministic("fuel_cost", forecast_data))
 
     ### Update Solitude Cost ###
     fuel_cost_day1 = ones(24) # Cheap Day 1
@@ -737,8 +737,8 @@ function build_c_sys5_re_fuel_cost(;
 
     operation_cost_solitude = th_solitude.operation_cost
     operation_cost_solitude.variable_operation_cost =
-        FuelCurve(LinearCurve(1.0), InfrastructureSystems.CommodityUnits.MMBtu, 1.0) # Use Linear for Solitude
-    set_fuel_cost!(c_sys5_re, th_solitude, Deterministic("fuel_cost", forecast_data))
+        EnergyInputCurve(LinearCurve(1.0), InfrastructureSystems.CommodityUnits.MMBtu, 1.0) # Use Linear for Solitude
+    set_energy_input_cost!(c_sys5_re, th_solitude, Deterministic("fuel_cost", forecast_data))
 
     return c_sys5_re
 end
@@ -8101,10 +8101,10 @@ function build_pwl_average_fuel_test_sys(; kwargs...)
     vc = get_variable_operation_cost(oc)
     set_variable_operation_cost!(
         oc,
-        FuelCurve(
+        EnergyInputCurve(
             AverageRateCurve(get_value_curve(vc)),
             InfrastructureSystems.CommodityUnits.MMBtu,
-            get_fuel_cost(vc),
+            get_energy_input_cost(vc),
         ),
     )
     PSY.add_component!(base_sys, test_gen)

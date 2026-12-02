@@ -1017,7 +1017,7 @@ const SYSTEM_CATALOG = [
     ),
     SystemDescriptor(;
         name = "c_pwl_average_fuel_test",
-        description = "1 bus FuelCurve{PiecewiseAverageCurve} testing",
+        description = "1 bus EnergyInputCurve{PiecewiseAverageCurve} testing",
         raw_data = joinpath(DATA_DIR, "psy_data", "generation_cost_function_data.jl"),
         category = PSITestSystems,
         build_function = build_pwl_average_fuel_test_sys,
