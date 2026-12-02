@@ -3384,14 +3384,19 @@ function _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
     )
 end
 
+# The transformer impedance is within the typical transformer range: a per-unit resistance
+# of 0.01 and reactance of 0.1 on the system base. The rating is the reference line's.
+const _TOPOLOGY_TRANSFORMER_R = 0.01
+const _TOPOLOGY_TRANSFORMER_X = 0.1
+
 function _topology_transformer(name, arc, reference, base_power, alpha)
     return PSY.TwoWindingTransformer(;
         name = name,
         circuit = PSY.TransformerCircuit(;
             available = true,
             arc = arc,
-            r = PSY.get_r(reference, u"SU"),
-            x = PSY.get_x(reference, u"SU"),
+            r = _TOPOLOGY_TRANSFORMER_R,
+            x = _TOPOLOGY_TRANSFORMER_X,
             tap = 1.0,
             alpha = alpha,
             rating = PSY.get_rating(reference, u"SU"),
@@ -3406,8 +3411,8 @@ end
 
 # c_sys5_uc with a pocket: buses 6 and 7, which hold no injectors, joined by the two-winding
 # transformer "P" (phase shift 0), and tied to the network by line "A" (bus 5 to 6) and line
-# "E" (bus 7 to 4). The pocket's lines and transformer take the impedance and rating of
-# line "1".
+# "E" (bus 7 to 4). The pocket's lines take the impedance and rating of line "1"; the
+# transformer takes the rating of line "1" and a transformer impedance.
 function build_c_sys5_uc_pocket(;
     add_forecasts,
     raw_data,
@@ -3521,7 +3526,7 @@ function build_c_sys5_uc_parallel_line(;
 end
 
 # c_sys5_uc with its last line (by name) replaced by the two-winding transformer "T" on the
-# same arc, with the line's impedance and rating and a phase shift of 0.
+# same arc, with the line's rating, a transformer impedance and a phase shift of 0.
 function build_c_sys5_uc_phase_shifter(;
     add_forecasts,
     raw_data,

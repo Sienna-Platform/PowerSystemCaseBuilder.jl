@@ -77,8 +77,17 @@ end
     arc_of(sys, T, name) = PSY.get_arc(PSY.get_component(T, sys, name))
     endpoints(arc) = (PSY.get_number(PSY.get_from(arc)), PSY.get_number(PSY.get_to(arc)))
 
+    function build_without_reactance_warning(name)
+        sys = nothing
+        logs, _ = Test.collect_test_logs(; min_level = Logging.Warn) do
+            sys = build_system(PSITestSystems, name; force_build = true)
+        end
+        @test !any(occursin("per-unit reactance", string(log.message)) for log in logs)
+        return sys
+    end
+
     @testset "c_sys5_uc_pocket" begin
-        sys = build_system(PSITestSystems, "c_sys5_uc_pocket"; force_build = true)
+        sys = build_without_reactance_warning("c_sys5_uc_pocket")
         @test length(PSY.get_components(PSY.ACBus, sys)) ==
               length(PSY.get_components(PSY.ACBus, base)) + 2
         @test PSY.get_number(PSY.get_component(PSY.ACBus, sys, "pocket_6")) == 6
@@ -115,7 +124,7 @@ end
     end
 
     @testset "c_sys5_uc_phase_shifter" begin
-        sys = build_system(PSITestSystems, "c_sys5_uc_phase_shifter"; force_build = true)
+        sys = build_without_reactance_warning("c_sys5_uc_phase_shifter")
         replaced = last(sort!(collect(base_lines); by = PSY.get_name))
         @test isnothing(PSY.get_component(PSY.Line, sys, PSY.get_name(replaced)))
         transformer = PSY.get_component(PSY.TwoWindingTransformer, sys, "T")
