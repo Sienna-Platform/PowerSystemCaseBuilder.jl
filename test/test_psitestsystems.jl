@@ -98,7 +98,9 @@ end
         @test length(PSY.get_components(PSY.Line, sys)) == length(base_lines) + 2
         @test length(PSY.get_components(PSY.TwoWindingTransformer, sys)) == 1
         @test iszero(
-            PSY.get_alpha(PSY.get_circuit(PSY.get_component(PSY.TwoWindingTransformer, sys, "P"))),
+            PSY.get_alpha(
+                PSY.get_circuit(PSY.get_component(PSY.TwoWindingTransformer, sys, "P")),
+            ),
         )
     end
 
