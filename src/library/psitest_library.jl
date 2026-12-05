@@ -3385,7 +3385,8 @@ function _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
 end
 
 # The transformer impedance is within the typical transformer range: a per-unit resistance
-# of 0.01 and reactance of 0.1 on the system base. The rating is the reference line's.
+# of 0.01 and reactance of 0.1 on the system base. The rating is the reference line's, and
+# the base voltages are those of the arc's buses.
 const _TOPOLOGY_TRANSFORMER_R = 0.01
 const _TOPOLOGY_TRANSFORMER_X = 0.1
 
@@ -3401,6 +3402,8 @@ function _topology_transformer(name, arc, reference, base_power, alpha)
             alpha = alpha,
             rating = PSY.get_rating(reference, u"SU"),
             base_power = base_power,
+            base_voltage_primary = PSY.get_base_voltage(PSY.get_from(arc)),
+            base_voltage_secondary = PSY.get_base_voltage(PSY.get_to(arc)),
             input_basis = u"CU",
         ),
         magnetizing_shunt = 0.0 + 0.0im,
@@ -3453,6 +3456,7 @@ function build_c_sys5_uc_pocket(;
             b = PSY.get_b(reference, u"SU"),
             rating = PSY.get_rating(reference, u"SU"),
             angle_limits = PSY.get_angle_limits(reference),
+            base_power = PSY.get_base_power(sys, u"NU"),
             input_basis = u"CU",
         )
         PSY.add_component!(sys, line)
@@ -3466,8 +3470,8 @@ function build_c_sys5_uc_pocket(;
     return sys
 end
 
-# c_sys5_uc with an open breaker "tie" on the arc of line "1", with a reactance of 0.05 in
-# system base.
+# c_sys5_uc with an open breaker "tie" on the arc of line "1", with a reactance of 0.05 and
+# the rating of line "1", both in system base.
 function build_c_sys5_uc_switch(;
     add_forecasts,
     raw_data,
@@ -3482,19 +3486,20 @@ function build_c_sys5_uc_switch(;
         reactive_power_flow = 0.0,
         arc = PSY.get_arc(line),
         r = 0.0,
-        x = 0.0,
-        rating = 0.0,
+        x = 0.05,
+        rating = PSY.get_rating(line, u"SU"),
         discrete_branch_type = PSY.DiscreteControlledBranchType.BREAKER,
         branch_status = PSY.DiscreteControlledBranchStatus.OPEN,
+        base_power = PSY.get_base_power(sys, u"NU"),
         input_basis = u"CU",
     )
     PSY.add_component!(sys, switch)
-    PSY.set_x!(switch, 0.05 * u"SU")
     return sys
 end
 
-# c_sys5_uc with a second circuit "1_copy1" on the arc of line "1". The line keeps a rating
-# of 1.0 and the copy takes 0.8, both in system base.
+# c_sys5_uc with a second circuit "1_copy1" on the arc of line "1" that takes line "1"'s
+# other parameters. Line "1"'s rating is set to 1.0 and the copy's to 0.8, both in system
+# base.
 function build_c_sys5_uc_parallel_line(;
     add_forecasts,
     raw_data,
@@ -3511,16 +3516,16 @@ function build_c_sys5_uc_parallel_line(;
         r = PSY.get_r(line, u"SU"),
         x = PSY.get_x(line, u"SU"),
         b = PSY.get_b(line, u"SU"),
-        rating = PSY.get_rating(line, u"SU"),
+        rating = 0.8,
         angle_limits = PSY.get_angle_limits(line),
         rating_b = PSY.get_rating_b(line, u"SU"),
         rating_c = PSY.get_rating_c(line, u"SU"),
         g = PSY.get_g(line, u"SU"),
         services = PSY.get_services(line),
+        base_power = PSY.get_base_power(sys, u"NU"),
         input_basis = u"CU",
     )
     PSY.add_component!(sys, copy)
-    PSY.set_rating!(copy, 0.8 * u"SU")
     PSY.set_rating!(line, 1.0 * u"SU")
     return sys
 end
