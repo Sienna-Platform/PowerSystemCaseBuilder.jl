@@ -3374,6 +3374,185 @@ function build_c_sys5_uc(;
     return c_sys5_uc
 end
 
+function _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
+    return build_c_sys5_uc(;
+        add_forecasts = add_forecasts,
+        add_single_time_series = false,
+        add_reserves = false,
+        raw_data = raw_data,
+        sys_kwargs...,
+    )
+end
+
+# The transformer impedance is within the typical transformer range: a per-unit resistance
+# of 0.01 and reactance of 0.1 on the system base. The rating is the reference line's, and
+# the base voltages are those of the arc's buses.
+const _TOPOLOGY_TRANSFORMER_R = 0.01
+const _TOPOLOGY_TRANSFORMER_X = 0.1
+
+function _topology_transformer(name, arc, reference, base_power, alpha)
+    return PSY.TwoWindingTransformer(;
+        name = name,
+        circuit = PSY.TransformerCircuit(;
+            available = true,
+            arc = arc,
+            r = _TOPOLOGY_TRANSFORMER_R,
+            x = _TOPOLOGY_TRANSFORMER_X,
+            tap = 1.0,
+            alpha = alpha,
+            rating = PSY.get_rating(reference, u"SU"),
+            base_power = base_power,
+            base_voltage_primary = PSY.get_base_voltage(PSY.get_from(arc)),
+            base_voltage_secondary = PSY.get_base_voltage(PSY.get_to(arc)),
+            input_basis = u"CU",
+        ),
+        magnetizing_shunt = 0.0 + 0.0im,
+        shunt_location = PSY.TwoWindingTransformerShuntLocation.PRIMARY,
+        input_basis = u"CU",
+    )
+end
+
+# c_sys5_uc with a pocket: buses 6 and 7, which hold no injectors, joined by the two-winding
+# transformer "P" (phase shift 0), and tied to the network by line "A" (bus 5 to 6) and line
+# "E" (bus 7 to 4). The pocket's lines take the impedance and rating of line "1"; the
+# transformer takes the rating of line "1" and a transformer impedance.
+function build_c_sys5_uc_pocket(;
+    add_forecasts,
+    raw_data,
+    sys_kwargs...,
+)
+    sys = _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
+    bus5 = PSY.get_bus(sys, 5)
+    reference = PSY.get_component(PSY.Line, sys, "1")
+    pocket = map((6, 7)) do number
+        bus = PSY.ACBus(;
+            input_basis = u"CU",
+            number = number,
+            name = "pocket_$(number)",
+            available = true,
+            bustype = PSY.ACBusTypes.PQ,
+            angle = 0.0,
+            magnitude = 1.0,
+            voltage_limits = (min = 0.95, max = 1.05),
+            base_voltage = PSY.get_base_voltage(bus5),
+            area = PSY.get_area(bus5),
+            load_zone = PSY.get_load_zone(bus5),
+        )
+        PSY.add_component!(sys, bus)
+        bus
+    end
+    for (name, from, to) in
+        (("A", bus5, pocket[1]), ("E", pocket[2], PSY.get_bus(sys, 4)))
+        arc = PSY.Arc(; from = from, to = to)
+        PSY.add_component!(sys, arc)
+        line = PSY.Line(;
+            name = name,
+            available = true,
+            active_power_flow = 0.0,
+            reactive_power_flow = 0.0,
+            arc = arc,
+            r = PSY.get_r(reference, u"SU"),
+            x = PSY.get_x(reference, u"SU"),
+            b = PSY.get_b(reference, u"SU"),
+            rating = PSY.get_rating(reference, u"SU"),
+            angle_limits = PSY.get_angle_limits(reference),
+            base_power = PSY.get_base_power(sys, u"NU"),
+            input_basis = u"CU",
+        )
+        PSY.add_component!(sys, line)
+    end
+    arc = PSY.Arc(; from = pocket[1], to = pocket[2])
+    PSY.add_component!(sys, arc)
+    PSY.add_component!(
+        sys,
+        _topology_transformer("P", arc, reference, PSY.get_base_power(sys, u"NU"), 0.0),
+    )
+    return sys
+end
+
+# c_sys5_uc with an open breaker "tie" on the arc of line "1", with a reactance of 0.05 and
+# the rating of line "1", both in system base.
+function build_c_sys5_uc_switch(;
+    add_forecasts,
+    raw_data,
+    sys_kwargs...,
+)
+    sys = _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
+    line = PSY.get_component(PSY.Line, sys, "1")
+    switch = PSY.DiscreteControlledACBranch(;
+        name = "tie",
+        available = true,
+        active_power_flow = 0.0,
+        reactive_power_flow = 0.0,
+        arc = PSY.get_arc(line),
+        r = 0.0,
+        x = 0.05,
+        rating = PSY.get_rating(line, u"SU"),
+        discrete_branch_type = PSY.DiscreteControlledBranchType.BREAKER,
+        branch_status = PSY.DiscreteControlledBranchStatus.OPEN,
+        base_power = PSY.get_base_power(sys, u"NU"),
+        input_basis = u"CU",
+    )
+    PSY.add_component!(sys, switch)
+    return sys
+end
+
+# c_sys5_uc with a second circuit "1_copy1" on the arc of line "1" that takes line "1"'s
+# other parameters. Line "1"'s rating is set to 1.0 and the copy's to 0.8, both in system
+# base.
+function build_c_sys5_uc_parallel_line(;
+    add_forecasts,
+    raw_data,
+    sys_kwargs...,
+)
+    sys = _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
+    line = PSY.get_component(PSY.Line, sys, "1")
+    copy = PSY.Line(;
+        name = "1_copy1",
+        available = PSY.get_available(line),
+        active_power_flow = PSY.get_active_power_flow(line, u"SU"),
+        reactive_power_flow = PSY.get_reactive_power_flow(line, u"SU"),
+        arc = PSY.get_arc(line),
+        r = PSY.get_r(line, u"SU"),
+        x = PSY.get_x(line, u"SU"),
+        b = PSY.get_b(line, u"SU"),
+        rating = 0.8,
+        angle_limits = PSY.get_angle_limits(line),
+        rating_b = PSY.get_rating_b(line, u"SU"),
+        rating_c = PSY.get_rating_c(line, u"SU"),
+        g = PSY.get_g(line, u"SU"),
+        services = PSY.get_services(line),
+        base_power = PSY.get_base_power(sys, u"NU"),
+        input_basis = u"CU",
+    )
+    PSY.add_component!(sys, copy)
+    PSY.set_rating!(line, 1.0 * u"SU")
+    return sys
+end
+
+# c_sys5_uc with its last line (by name) replaced by the two-winding transformer "T" on the
+# same arc, with the line's rating, a transformer impedance and a phase shift of 0.
+function build_c_sys5_uc_phase_shifter(;
+    add_forecasts,
+    raw_data,
+    sys_kwargs...,
+)
+    sys = _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
+    line = last(sort!(collect(PSY.get_components(PSY.Line, sys)); by = PSY.get_name))
+    PSY.add_component!(
+        sys,
+        _topology_transformer(
+            "T",
+            PSY.get_arc(line),
+            line,
+            PSY.get_base_power(sys, u"NU"),
+            0.0,
+        ),
+    )
+    PSY.remove_component!(sys, line)
+    return sys
+end
+
 function build_c_sys5_uc_non_spin(;
     add_forecasts,
     add_single_time_series,
