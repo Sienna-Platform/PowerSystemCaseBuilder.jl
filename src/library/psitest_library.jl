@@ -724,8 +724,18 @@ function build_c_sys5_re_fuel_cost(;
     io_curve =
         PiecewisePointCurve([(0.0, 0.0), (200.0, 2000.0), (400.0, 4800.0), (600.0, 8400.0)])
     operation_cost_brighton.variable_operation_cost =
-        EnergyInputCurve(io_curve, InfrastructureSystems.CommodityUnits.MMBtu, 1.0, InfrastructureSystems.CommodityUnits.USD / InfrastructureSystems.CommodityUnits.MMBtu) # Use PWL for Brighton
-    set_energy_input_cost!(c_sys5_re, th_brighton, Deterministic("fuel_cost", forecast_data))
+        EnergyInputCurve(
+            io_curve,
+            InfrastructureSystems.CommodityUnits.MMBtu,
+            1.0,
+            InfrastructureSystems.CommodityUnits.USD /
+            InfrastructureSystems.CommodityUnits.MMBtu,
+        ) # Use PWL for Brighton
+    set_energy_input_cost!(
+        c_sys5_re,
+        th_brighton,
+        Deterministic("fuel_cost", forecast_data),
+    )
 
     ### Update Solitude Cost ###
     fuel_cost_day1 = ones(24) # Cheap Day 1
@@ -737,8 +747,18 @@ function build_c_sys5_re_fuel_cost(;
 
     operation_cost_solitude = th_solitude.operation_cost
     operation_cost_solitude.variable_operation_cost =
-        EnergyInputCurve(LinearCurve(1.0), InfrastructureSystems.CommodityUnits.MMBtu, 1.0, InfrastructureSystems.CommodityUnits.USD / InfrastructureSystems.CommodityUnits.MMBtu) # Use Linear for Solitude
-    set_energy_input_cost!(c_sys5_re, th_solitude, Deterministic("fuel_cost", forecast_data))
+        EnergyInputCurve(
+            LinearCurve(1.0),
+            InfrastructureSystems.CommodityUnits.MMBtu,
+            1.0,
+            InfrastructureSystems.CommodityUnits.USD /
+            InfrastructureSystems.CommodityUnits.MMBtu,
+        ) # Use Linear for Solitude
+    set_energy_input_cost!(
+        c_sys5_re,
+        th_solitude,
+        Deterministic("fuel_cost", forecast_data),
+    )
 
     return c_sys5_re
 end
@@ -8282,7 +8302,7 @@ function build_pwl_average_fuel_test_sys(; kwargs...)
         oc,
         EnergyInputCurve(
             AverageRateCurve(get_value_curve(vc)),
-            InfrastructureSystems.CommodityUnits.MMBtu,
+            PSY.get_energy_input_units(vc),
             get_energy_input_cost(vc),
             PSY.get_energy_input_cost_units(vc),
         ),

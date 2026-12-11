@@ -1,10 +1,10 @@
 [CaseData]
-git-tree-sha1 = "f6f9108e427bf39128a569ce606f1ea686389fc9"
+git-tree-sha1 = "23b40d6100f99d5bde680f4e0eb2790133dd8fb6"
 lazy = true
 
     [[CaseData.download]]
-    url = "https://github.com/Sienna-Platform/PowerSystemsTestData/archive/refs/tags/5.0-dev20.tar.gz"
-    sha256 = "22451714d8b90cc9dc9451a0714ed8c52c5a7aa3a5f380df59cf060f0939b43e"
+    url = "https://github.com/Sienna-Platform/PowerSystemsTestData/archive/refs/tags/5.0-dev21.tar.gz"
+    sha256 = "8b164b230f59f0349fa75c6fb9ccd580d0ca2d610468569cd052cb166cc1e502"
 
 # TODO: back to a GridMod/RTS-GMLC tag once its SIIP pointers state their units
 # (GridMod/RTS-GMLC#161); this is v0.2.3 plus that change, on luke-kiernan/RTS-GMLC.
