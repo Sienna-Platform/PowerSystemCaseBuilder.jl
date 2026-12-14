@@ -168,6 +168,7 @@ function build_dynamic_inverter_sys(; kwargs...)
             69,
             nothing,
             nothing,
+            1.06, #Voltage setpoint in pu
         ), #Base voltage in kV
         PSY.ACBus(
             2,
@@ -180,6 +181,7 @@ function build_dynamic_inverter_sys(; kwargs...)
             69,
             nothing,
             nothing,
+            1.045,
         ),
     ]
 
