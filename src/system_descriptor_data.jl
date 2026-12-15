@@ -1913,7 +1913,7 @@ const SYSTEM_CATALOG = [
     ),
     SystemDescriptor(;
         name = "c_sys5_hybrid",
-        description = "5-Bus system with Hybrid devices",
+        description = "5-Bus system with hybrid power plants",
         category = PSITestSystems,
         raw_data = joinpath(DATA_DIR, "psy_data", "data_5bus_pu.jl"),
         build_function = build_c_sys5_hybrid,
@@ -1927,7 +1927,7 @@ const SYSTEM_CATALOG = [
     ),
     SystemDescriptor(;
         name = "c_sys5_hybrid_uc",
-        description = "5-Bus system with Hybrid devices and thermal UC devices",
+        description = "5-Bus system with a hybrid power plant and thermal UC devices",
         category = PSITestSystems,
         raw_data = joinpath(DATA_DIR, "psy_data", "data_5bus_pu.jl"),
         build_function = build_c_sys5_hybrid_uc,
@@ -1941,7 +1941,7 @@ const SYSTEM_CATALOG = [
     ),
     SystemDescriptor(;
         name = "c_sys5_hybrid_ed",
-        description = "5-Bus system with Hybrid devices and thermal devices for ED.",
+        description = "5-Bus system with a hybrid power plant and thermal devices for ED.",
         category = PSITestSystems,
         raw_data = joinpath(DATA_DIR, "psy_data", "data_5bus_pu.jl"),
         build_function = build_c_sys5_hybrid_ed,

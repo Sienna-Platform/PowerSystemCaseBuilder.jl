@@ -6029,7 +6029,7 @@ function build_c_sys5_pglib_sim(; add_forecasts, add_reserves, raw_data, kwargs.
     return c_sys5_uc
 end
 
-# Battery of the 5-bus hybrid plants.
+# Battery of the 5-bus hybrid plants, idle at the initial operating point.
 function _hybrid_battery5(nodes, bus, name)
     return PSY.EnergyReservoirStorage(;
         name = name,
@@ -6041,7 +6041,7 @@ function _hybrid_battery5(nodes, bus, name)
         storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
         initial_storage_capacity_level = 5.0 / 7.0,
         rating = 7.0,
-        active_power_setpoint = 2.0,
+        active_power_setpoint = 0.0,
         input_active_power_limits = (min = 0.0, max = 2.0),
         output_active_power_limits = (min = 0.0, max = 2.0),
         efficiency = (in = 0.80, out = 0.90),
@@ -6060,6 +6060,16 @@ function _hybrid_battery5(nodes, bus, name)
         ),
         input_basis = u"CU",
     )
+end
+
+"""
+Profile index of each renewable unit of a 5-bus system with one hybrid plant: the plant's
+renewable member takes profile 1, and the units outside the plant take the profiles in name
+order.
+"""
+function _hybrid_renewable_profiles(sys, member)
+    others = [r for r in sorted_components(PSY.RenewableDispatch, sys) if r !== member]
+    return vcat([(1, member)], collect(enumerate(others)))
 end
 
 function build_c_sys5_hybrid(; add_forecasts, raw_data, kwargs...)
@@ -6241,7 +6251,7 @@ function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
                 ),
             )
         end
-        for (ix, re) in enumerate(sorted_components(PSY.RenewableDispatch, c_sys5_hybrid))
+        for (ix, re) in _hybrid_renewable_profiles(c_sys5_hybrid, renewables[1])
             forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
             for t in 1:2
                 ini_time = TimeSeries.timestamp(ren_timeseries_DA[t][ix])[1]
@@ -6333,7 +6343,7 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
                 ),
             )
         end
-        for (ix, l) in enumerate(sorted_components(PSY.RenewableGen, c_sys5_hybrid))
+        for (ix, l) in _hybrid_renewable_profiles(c_sys5_hybrid, renewables[1])
             forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
             for t in 1:2
                 ta = ren_timeseries_DA[t][ix]

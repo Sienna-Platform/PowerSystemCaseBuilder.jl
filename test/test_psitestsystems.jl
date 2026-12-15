@@ -61,24 +61,59 @@ end
     test_c_sys5_all_components()
 end
 
+# Plant name => (member names, interconnection limit in MW); `nothing` is no limit.
+const HYBRID_PLANTS = Dict(
+    "c_sys5_hybrid" => Dict(
+        "RE+battery" => (["WindBusA", "batt_hybrid_1"], 500.0),
+        "thermal+battery" => (["Solitude", "batt_hybrid_2"], 1000.0),
+        "load+battery" => (["Bus3", "batt_hybrid_3"], 1000.0),
+        "all_hybrid" => (["Bus4", "Sundance", "WindBusB", "batt_hybrid_4"], 1500.0),
+    ),
+    "c_sys5_hybrid_uc" => Dict("RE+battery" => (["WindBusA", "batt_hybrid_1"], 500.0)),
+    "c_sys5_hybrid_ed" => Dict("RE+battery" => (["WindBusA", "batt_hybrid_1"], 500.0)),
+)
+
+_plant_limit(::Nothing) = nothing
+_plant_limit(limits) = limits.max
+
 @testset "Hybrid test systems hold HybridPowerPlant members" begin
-    # In the 5-bus systems every member sits on the bus of its plant.
-    for (name, plants, on_plant_bus) in (
-        ("c_sys5_hybrid", 4, true),
-        ("c_sys5_hybrid_uc", 1, true),
-        ("c_sys5_hybrid_ed", 1, true),
-        ("test_RTS_GMLC_sys_with_hybrid", 1, false),
-    )
-        sys = build_system(PSITestSystems, name)
-        attached = collect(PSY.get_supplemental_attributes(PSY.HybridPowerPlant, sys))
-        @test length(attached) == plants
-        for plant in attached
-            members = PSY.get_associated_components(sys, plant)
-            @test !isempty(members)
-            bus = PSY.get_bus(sys, plant)
-            if on_plant_bus
-                @test all(m -> PSY.get_bus(m) === bus, members)
+    for (name, expected) in HYBRID_PLANTS
+        fresh = build_system(PSITestSystems, name; force_build = true)
+        cached = build_system(PSITestSystems, name)
+        for sys in (fresh, cached)
+            plants = Dict(
+                PSY.get_name(p) => p for
+                p in PSY.get_supplemental_attributes(PSY.HybridPowerPlant, sys)
+            )
+            @test Set(keys(plants)) == Set(keys(expected))
+            for (plant_name, (members, limit)) in expected
+                plant = plants[plant_name]
+                attached = PSY.get_associated_components(sys, plant)
+                @test Set(PSY.get_name.(attached)) == Set(members)
+                bus = PSY.get_bus(sys, plant)
+                @test all(m -> PSY.get_bus(m) === bus, attached)
+                @test PSY.get_interconnection_rating(plant) == limit
+                @test _plant_limit(PSY.get_output_active_power_limits(plant)) == limit
+                @test _plant_limit(PSY.get_input_active_power_limits(plant)) == limit
+                @test PSY.get_reactive_power_limits(plant) == (min = 0.0, max = 100.0)
             end
         end
     end
+    for name in ("c_sys5_hybrid_uc", "c_sys5_hybrid_ed")
+        sys = build_system(PSITestSystems, name)
+        @test all(
+            r -> PSY.has_time_series(r),
+            PSY.get_components(PSY.RenewableDispatch, sys),
+        )
+        bare = build_system(PSITestSystems, name; add_forecasts = false, force_build = true)
+        @test !any(
+            r -> PSY.has_time_series(r),
+            PSY.get_components(PSY.RenewableDispatch, bare),
+        )
+    end
+    rts = build_system(PSITestSystems, "test_RTS_GMLC_sys_with_hybrid")
+    plant = only(PSY.get_supplemental_attributes(PSY.HybridPowerPlant, rts))
+    @test PSY.get_name(plant) == "Test H"
+    @test length(PSY.get_associated_components(rts, plant)) == 4
+    @test isnothing(PSY.get_output_active_power_limits(plant))
 end
