@@ -60,3 +60,25 @@ end
     end
     test_c_sys5_all_components()
 end
+
+@testset "Hybrid test systems hold HybridPowerPlant members" begin
+    # In the 5-bus systems every member sits on the bus of its plant.
+    for (name, plants, on_plant_bus) in (
+        ("c_sys5_hybrid", 4, true),
+        ("c_sys5_hybrid_uc", 1, true),
+        ("c_sys5_hybrid_ed", 1, true),
+        ("test_RTS_GMLC_sys_with_hybrid", 1, false),
+    )
+        sys = build_system(PSITestSystems, name)
+        attached = collect(PSY.get_supplemental_attributes(PSY.HybridPowerPlant, sys))
+        @test length(attached) == plants
+        for plant in attached
+            members = PSY.get_associated_components(sys, plant)
+            @test !isempty(members)
+            bus = PSY.get_bus(sys, plant)
+            if on_plant_bus
+                @test all(m -> PSY.get_bus(m) === bus, members)
+            end
+        end
+    end
+end

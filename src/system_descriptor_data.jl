@@ -1202,7 +1202,7 @@ const SYSTEM_CATALOG = [
     ),
     SystemDescriptor(;
         name = "test_RTS_GMLC_sys_with_hybrid",
-        description = "RTS-GMLC test system with day-ahead forecast and HybridPowerPlant",
+        description = "RTS-GMLC test system with day-ahead forecast and a HybridPowerPlant",
         category = PSITestSystems,
         raw_data = joinpath(DATA_DIR, "RTS_GMLC"),
         build_function = build_test_RTS_GMLC_sys_with_hybrid,

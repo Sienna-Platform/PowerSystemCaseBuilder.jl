@@ -5771,22 +5771,43 @@ function build_test_RTS_GMLC_sys(; raw_data, add_forecasts, kwargs...)
     end
 end
 
+"""
+Attach `members` to a new `HybridPowerPlant` at `bus`. The limits are in MW, MVA and MVAr;
+`nothing` leaves that side of the interconnection unlimited.
+"""
+function _add_hybrid_plant!(
+    sys,
+    name,
+    bus,
+    members;
+    rating = nothing,
+    active_power_limits = nothing,
+    reactive_power_limits = nothing,
+)
+    plant = PSY.HybridPowerPlant(;
+        name = name,
+        bus = bus,
+        interconnection_rating = rating,
+        input_active_power_limits = active_power_limits,
+        output_active_power_limits = active_power_limits,
+        reactive_power_limits = reactive_power_limits,
+    )
+    for member in members
+        PSY.add_supplemental_attribute!(sys, member, plant)
+    end
+    return plant
+end
+
 function build_test_RTS_GMLC_sys_with_hybrid(; raw_data, add_forecasts, kwargs...)
     sys = build_test_RTS_GMLC_sys(; raw_data, add_forecasts, kwargs...)
     thermal_unit = first(get_components(ThermalStandard, sys))
-    bus = get_bus(thermal_unit)
-    electric_load = first(get_components(PowerLoad, sys))
-    storage = first(get_components(EnergyReservoirStorage, sys))
-    renewable_unit = first(get_components(RenewableDispatch, sys))
-
-    plant = PSY.HybridPowerPlant(;
-        name = "Test H",
-        bus = bus,
-        operation_cost = MarketBidCost(nothing),
-    )
-    for member in (thermal_unit, electric_load, storage, renewable_unit)
-        PSY.add_supplemental_attribute!(sys, member, plant)
-    end
+    members = [
+        thermal_unit,
+        first(get_components(PowerLoad, sys)),
+        first(get_components(EnergyReservoirStorage, sys)),
+        first(get_components(RenewableDispatch, sys)),
+    ]
+    _add_hybrid_plant!(sys, "Test H", get_bus(thermal_unit), members)
     return sys
 end
 
@@ -6008,34 +6029,9 @@ function build_c_sys5_pglib_sim(; add_forecasts, add_reserves, raw_data, kwargs.
     return c_sys5_uc
 end
 
-function _add_hybrid_plant!(sys, name, bus, interconnection_rating, members)
-    # The inputs are per-unit on a 100 MVA base. The plant fields use MVA, MW, and MVAR.
-    rating_natural = 100.0 * interconnection_rating
-    plant = PSY.HybridPowerPlant(;
-        name = name,
-        bus = bus,
-        operation_cost = MarketBidCost(nothing),
-        interconnection_rating = rating_natural,
-        input_active_power_limits = (min = 0.0, max = rating_natural),
-        output_active_power_limits = (min = 0.0, max = rating_natural),
-        reactive_power_limits = (min = 0.0, max = 100.0),
-    )
-    for member in members
-        if !PSY.is_attached(member, sys)
-            PSY.add_component!(sys, member)
-        end
-        PSY.add_supplemental_attribute!(sys, member, plant)
-    end
-    return plant
-end
-
-function build_c_sys5_hybrid(; add_forecasts, raw_data, kwargs...)
-    sys_kwargs = filter_kwargs(; kwargs...)
-    nodes = nodes5()
-    thermals = thermal_generators5(nodes)
-    loads = loads5(nodes)
-    renewables = renewable_generators5(nodes)
-    _battery(nodes, bus, name) = PSY.EnergyReservoirStorage(;
+# Battery of the 5-bus hybrid plants.
+function _hybrid_battery5(nodes, bus, name)
+    return PSY.EnergyReservoirStorage(;
         name = name,
         prime_mover_type = PrimeMovers.BA,
         storage_technology_type = StorageTech.OTHER_CHEM,
@@ -6064,48 +6060,75 @@ function build_c_sys5_hybrid(; add_forecasts, raw_data, kwargs...)
         ),
         input_basis = u"CU",
     )
+end
+
+function build_c_sys5_hybrid(; add_forecasts, raw_data, kwargs...)
+    sys_kwargs = filter_kwargs(; kwargs...)
+    nodes = nodes5()
+    thermals = thermal_generators5(nodes)
+    loads = loads5(nodes)
+    renewables = renewable_generators5(nodes)
+    batteries = [
+        _hybrid_battery5(nodes, bus, "batt_hybrid_$ix") for
+        (ix, bus) in enumerate((1, 3, 3, 4))
+    ]
+    # Every member sits on the bus of its plant.
+    PSY.set_bus!(renewables[1], nodes[1])
+    PSY.set_bus!(thermals[3], nodes[3])
+    PSY.set_bus!(loads[2], nodes[3])
+    PSY.set_bus!(loads[3], nodes[4])
+    PSY.set_bus!(thermals[4], nodes[4])
+    PSY.set_bus!(renewables[2], nodes[4])
     c_sys5_hybrid = PSY.System(
         100.0,
         nodes,
-        loads[1:1],
+        thermals[3:4],
+        renewables[1:2],
+        loads,
+        batteries,
         branches5(nodes);
         time_series_in_memory = get(sys_kwargs, :time_series_in_memory, true),
         sys_kwargs...,
     )
-
-    hybrid_loads = loads[2:3]
-    hybrid_renewables = renewables[1:2]
     _add_hybrid_plant!(
         c_sys5_hybrid,
         "RE+battery",
         nodes[1],
-        5.0,
-        [renewables[1], _battery(nodes, 1, "batt_hybrid_1")],
+        [batteries[1], renewables[1]];
+        rating = 500.0,
+        active_power_limits = (min = 0.0, max = 500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
     _add_hybrid_plant!(
         c_sys5_hybrid,
         "thermal+battery",
         nodes[3],
-        10.0,
-        [thermals[3], _battery(nodes, 3, "batt_hybrid_2")],
+        [thermals[3], batteries[2]];
+        rating = 1000.0,
+        active_power_limits = (min = 0.0, max = 1000.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
     _add_hybrid_plant!(
         c_sys5_hybrid,
         "load+battery",
         nodes[3],
-        10.0,
-        [loads[2], _battery(nodes, 3, "batt_hybrid_3")],
+        [loads[2], batteries[3]];
+        rating = 1000.0,
+        active_power_limits = (min = 0.0, max = 1000.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
     _add_hybrid_plant!(
         c_sys5_hybrid,
         "all_hybrid",
         nodes[4],
-        15.0,
-        [loads[3], thermals[4], _battery(nodes, 4, "batt_hybrid_4"), renewables[2]],
+        [loads[3], thermals[4], batteries[4], renewables[2]];
+        rating = 1500.0,
+        active_power_limits = (min = 0.0, max = 1500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
 
     if add_forecasts
-        for (ix, l) in enumerate(loads[1:1])
+        for (ix, l) in enumerate(sorted_components(PSY.PowerLoad, c_sys5_hybrid))
             forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
             for t in 1:2
                 ini_time = TimeSeries.timestamp(load_timeseries_DA[t][ix])[1]
@@ -6130,38 +6153,13 @@ function build_c_sys5_hybrid(; add_forecasts, raw_data, kwargs...)
                 ),
             )
         end
-        for (ix, load) in enumerate(hybrid_loads)
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ini_time = TimeSeries.timestamp(load_timeseries_DA[t][ix])[1]
-                forecast_data[ini_time] = load_timeseries_DA[t][ix]
-            end
-            add_time_series!(
-                c_sys5_hybrid,
-                load,
-                PSY.Deterministic(
-                    "max_active_power",
-                    forecast_data;
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                load,
-                PSY.SingleTimeSeries(
-                    "max_active_power",
-                    load_single_timeseries_DA[ix];
-                    component_base("active_power")...,
-                ),
-            )
-        end
-        for (ix, re) in enumerate(hybrid_renewables)
+        for (ix, re) in enumerate(sorted_components(PSY.RenewableDispatch, c_sys5_hybrid))
             forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
             for t in 1:2
                 ini_time = TimeSeries.timestamp(ren_timeseries_DA[t][ix])[1]
                 forecast_data[ini_time] = ren_timeseries_DA[t][ix]
             end
-            PSY.add_time_series!(
+            add_time_series!(
                 c_sys5_hybrid,
                 re,
                 PSY.Deterministic(
@@ -6192,35 +6190,8 @@ function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
     loads = loads5(nodes)
     renewables = renewable_generators5(nodes)
     branches = branches5(nodes)
-    _battery(nodes, bus, name) = PSY.EnergyReservoirStorage(;
-        name = name,
-        prime_mover_type = PrimeMovers.BA,
-        storage_technology_type = StorageTech.OTHER_CHEM,
-        available = true,
-        bus = nodes[bus],
-        storage_capacity = 7.0,
-        storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
-        initial_storage_capacity_level = 5.0 / 7.0,
-        rating = 7.0,
-        active_power_setpoint = 2.0,
-        input_active_power_limits = (min = 0.0, max = 2.0),
-        output_active_power_limits = (min = 0.0, max = 2.0),
-        efficiency = (in = 0.80, out = 0.90),
-        reactive_power_setpoint = 0.0,
-        reactive_power_limits = (min = -2.0, max = 2.0),
-        base_power = 100.0,
-        storage_target = 0.2,
-        operation_cost = PSY.StorageCost(;
-            charge_variable_cost = zero(CostCurve),
-            discharge_variable_cost = zero(CostCurve),
-            fixed = 0.0,
-            start_up = 0.0,
-            shut_down = 0.0,
-            energy_shortage_cost = 50.0,
-            energy_surplus_cost = 40.0,
-        ),
-        input_basis = u"CU",
-    )
+    battery = _hybrid_battery5(nodes, 1, "batt_hybrid_1")
+    PSY.set_bus!(renewables[1], nodes[1])
 
     c_sys5_hybrid = PSY.System(
         100.0,
@@ -6228,6 +6199,7 @@ function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
         thermals,
         renewables,
         loads,
+        [battery],
         branches;
         time_series_in_memory = get(sys_kwargs, :time_series_in_memory, true),
         sys_kwargs...,
@@ -6237,8 +6209,10 @@ function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
         c_sys5_hybrid,
         "RE+battery",
         nodes[1],
-        5.0,
-        [renewables[1], _battery(nodes, 1, "batt_hybrid_1")],
+        [battery, renewables[1]];
+        rating = 500.0,
+        active_power_limits = (min = 0.0, max = 500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
 
     if add_forecasts
@@ -6304,35 +6278,8 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
     loads = loads5(nodes)
     branches = branches5(nodes)
     renewables = renewable_generators5(nodes)
-    _battery(nodes, bus, name) = PSY.EnergyReservoirStorage(;
-        name = name,
-        prime_mover_type = PrimeMovers.BA,
-        storage_technology_type = StorageTech.OTHER_CHEM,
-        available = true,
-        bus = nodes[bus],
-        storage_capacity = 7.0,
-        storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
-        initial_storage_capacity_level = 5.0 / 7.0,
-        rating = 7.0,
-        active_power_setpoint = 2.0,
-        input_active_power_limits = (min = 0.0, max = 2.0),
-        output_active_power_limits = (min = 0.0, max = 2.0),
-        efficiency = (in = 0.80, out = 0.90),
-        reactive_power_setpoint = 0.0,
-        reactive_power_limits = (min = -2.0, max = 2.0),
-        base_power = 100.0,
-        storage_target = 0.2,
-        operation_cost = PSY.StorageCost(;
-            charge_variable_cost = zero(CostCurve),
-            discharge_variable_cost = zero(CostCurve),
-            fixed = 0.0,
-            start_up = 0.0,
-            shut_down = 0.0,
-            energy_shortage_cost = 50.0,
-            energy_surplus_cost = 40.0,
-        ),
-        input_basis = u"CU",
-    )
+    battery = _hybrid_battery5(nodes, 1, "batt_hybrid_1")
+    PSY.set_bus!(renewables[1], nodes[1])
 
     c_sys5_hybrid = PSY.System(
         100.0,
@@ -6340,6 +6287,7 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
         thermals,
         renewables,
         loads,
+        [battery],
         branches;
         time_series_in_memory = get(sys_kwargs, :time_series_in_memory, true),
         sys_kwargs...,
@@ -6349,8 +6297,10 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
         c_sys5_hybrid,
         "RE+battery",
         nodes[1],
-        5.0,
-        [renewables[1], _battery(nodes, 1, "batt_hybrid_1")],
+        [battery, renewables[1]];
+        rating = 500.0,
+        active_power_limits = (min = 0.0, max = 500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
 
     if add_forecasts
