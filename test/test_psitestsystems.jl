@@ -1,16 +1,6 @@
-# HybridSystem is slated for deletion. PowerSystems copies its subcomponent time series again
-# on a document import, so these systems do not survive the cache round trip.
-const HYBRID_SYSTEMS = Set([
-    "c_sys5_hybrid",
-    "c_sys5_hybrid_ed",
-    "c_sys5_hybrid_uc",
-    "test_RTS_GMLC_sys_with_hybrid",
-])
-
 @testset "Test Serialization/De-Serialization PSI Cases" begin
     system_catalog = SystemCatalog(SYSTEM_CATALOG)
     for (name, descriptor) in system_catalog.data[PSITestSystems]
-        name in HYBRID_SYSTEMS && continue
         @testset "Test Serialization/De-Serialization for $name" begin
             # build a new system from scratch
             supported_args_permutations = PSB.get_supported_args_permutations(descriptor)
@@ -69,4 +59,26 @@ end
         @test length(PSY.get_components(PSY.StandardLoad, sys)) >= 1
     end
     test_c_sys5_all_components()
+end
+
+@testset "Hybrid test systems hold HybridPowerPlant members" begin
+    # In the 5-bus systems every member sits on the bus of its plant.
+    for (name, plants, on_plant_bus) in (
+        ("c_sys5_hybrid", 4, true),
+        ("c_sys5_hybrid_uc", 1, true),
+        ("c_sys5_hybrid_ed", 1, true),
+        ("test_RTS_GMLC_sys_with_hybrid", 1, false),
+    )
+        sys = build_system(PSITestSystems, name)
+        attached = collect(PSY.get_supplemental_attributes(PSY.HybridPowerPlant, sys))
+        @test length(attached) == plants
+        for plant in attached
+            members = PSY.get_associated_components(sys, plant)
+            @test !isempty(members)
+            bus = PSY.get_bus(sys, plant)
+            if on_plant_bus
+                @test all(m -> PSY.get_bus(m) === bus, members)
+            end
+        end
+    end
 end
