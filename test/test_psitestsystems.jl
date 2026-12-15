@@ -90,7 +90,7 @@ _plant_limit(limits) = limits.max
                 plant = plants[plant_name]
                 attached = PSY.get_associated_components(sys, plant)
                 @test Set(PSY.get_name.(attached)) == Set(members)
-                bus = PSY.get_bus(sys, plant)
+                bus = PSY.get_bus(plant)
                 @test all(m -> PSY.get_bus(m) === bus, attached)
                 @test PSY.get_interconnection_rating(plant) == limit
                 @test _plant_limit(PSY.get_output_active_power_limits(plant)) == limit
