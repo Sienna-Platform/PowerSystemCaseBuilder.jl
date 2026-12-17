@@ -6009,14 +6009,16 @@ function build_c_sys5_pglib_sim(; add_forecasts, add_reserves, raw_data, kwargs.
 end
 
 function _add_hybrid_plant!(sys, name, bus, interconnection_rating, members)
+    # The inputs are per-unit on a 100 MVA base. The plant fields use MVA, MW, and MVAR.
+    rating_natural = 100.0 * interconnection_rating
     plant = PSY.HybridPowerPlant(;
         name = name,
         bus = bus,
         operation_cost = MarketBidCost(nothing),
-        interconnection_rating = interconnection_rating,
-        input_active_power_limits = (min = 0.0, max = interconnection_rating),
-        output_active_power_limits = (min = 0.0, max = interconnection_rating),
-        reactive_power_limits = (min = 0.0, max = 1.0),
+        interconnection_rating = rating_natural,
+        input_active_power_limits = (min = 0.0, max = rating_natural),
+        output_active_power_limits = (min = 0.0, max = rating_natural),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
     for member in members
         if !PSY.is_attached(member, sys)

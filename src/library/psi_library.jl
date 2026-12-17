@@ -1796,6 +1796,11 @@ function build_MTHVDC_two_RTS_DA_sys_noForecast(; kwargs...)
     T7_numbers_150kV = [701, 702, 703]
     T7_numbers_300kV = [704, 705, 706, 707]
     for number in T7_numbers_150kV
+        dc_target = if number == 701
+            1.0
+        else
+            nothing
+        end
         dcbus = DCBus(;
             input_basis = u"CU",
             number = number,
@@ -1803,6 +1808,7 @@ function build_MTHVDC_two_RTS_DA_sys_noForecast(; kwargs...)
             available = true,
             voltage_limits = (min = 0.9, max = 1.1),
             base_voltage = 150.0,
+            voltage_setpoint = dc_target,
         )
         push!(dcbuses, dcbus)
     end
@@ -1820,6 +1826,11 @@ function build_MTHVDC_two_RTS_DA_sys_noForecast(; kwargs...)
 
     T9_numbers_300kV = 901:1:909
     for number in T9_numbers_300kV
+        dc_target = if number == 901
+            1.0
+        else
+            nothing
+        end
         dcbus = DCBus(;
             input_basis = u"CU",
             number = number,
@@ -1827,6 +1838,7 @@ function build_MTHVDC_two_RTS_DA_sys_noForecast(; kwargs...)
             available = true,
             voltage_limits = (min = 0.9, max = 1.1),
             base_voltage = 300.0,
+            voltage_setpoint = dc_target,
         )
         push!(dcbuses, dcbus)
     end
