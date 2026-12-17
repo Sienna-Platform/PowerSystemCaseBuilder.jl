@@ -6071,8 +6071,8 @@ function build_c_sys5_hybrid(; add_forecasts, raw_data, kwargs...)
         sys_kwargs...,
     )
 
-    hybrid_loads = [loads[2], loads[3]]
-    hybrid_renewables = [renewables[1], renewables[2]]
+    hybrid_loads = loads[2:3]
+    hybrid_renewables = renewables[1:2]
     _add_hybrid_plant!(
         c_sys5_hybrid,
         "RE+battery",
