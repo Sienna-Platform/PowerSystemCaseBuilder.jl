@@ -1,16 +1,6 @@
-# HybridSystem is slated for deletion. PowerSystems copies its subcomponent time series again
-# on a document import, so these systems do not survive the cache round trip.
-const HYBRID_SYSTEMS = Set([
-    "c_sys5_hybrid",
-    "c_sys5_hybrid_ed",
-    "c_sys5_hybrid_uc",
-    "test_RTS_GMLC_sys_with_hybrid",
-])
-
 @testset "Test Serialization/De-Serialization PSI Cases" begin
     system_catalog = SystemCatalog(SYSTEM_CATALOG)
     for (name, descriptor) in system_catalog.data[PSITestSystems]
-        name in HYBRID_SYSTEMS && continue
         @testset "Test Serialization/De-Serialization for $name" begin
             # build a new system from scratch
             supported_args_permutations = PSB.get_supported_args_permutations(descriptor)
