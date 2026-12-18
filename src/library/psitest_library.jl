@@ -724,6 +724,7 @@ function build_c_sys5_re_fuel_cost(;
             1.0,
             InfrastructureSystems.CommodityUnits.USD /
             InfrastructureSystems.CommodityUnits.MMBtu,
+            EnergyInputType.FUEL,
         ) # Use PWL for Brighton
     set_energy_input_cost!(
         c_sys5_re,
@@ -747,6 +748,7 @@ function build_c_sys5_re_fuel_cost(;
             1.0,
             InfrastructureSystems.CommodityUnits.USD /
             InfrastructureSystems.CommodityUnits.MMBtu,
+            EnergyInputType.FUEL,
         ) # Use Linear for Solitude
     set_energy_input_cost!(
         c_sys5_re,
@@ -8028,6 +8030,7 @@ function build_pwl_average_fuel_test_sys(; kwargs...)
             PSY.get_energy_input_units(vc),
             get_energy_input_cost(vc),
             PSY.get_energy_input_cost_units(vc),
+            PSY.get_energy_input_type(vc),
         ),
     )
     PSY.add_component!(base_sys, test_gen)
