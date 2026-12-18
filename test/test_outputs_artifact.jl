@@ -73,3 +73,71 @@ end
     PSB.clear_serialized_system(SOLVED_CASE)
     @test !isdir(dir)
 end
+
+@testset "the artifact describes the buses of the System" begin
+    for (category, name) in (
+        (MatpowerTestSystems, SOLVED_CASE),
+        (PSSEParsingTestSystems, "pti_case14_sys"),
+        (PSSEParsingTestSystems, "psse_RTS_GMLC_sys"),
+    )
+        (sys, dir) = build_system_with_outputs(category, name)
+        reader = _artifact_reader(dir)
+        axis = IS.read_axis_data(reader, "model", "ACBus")
+        labels = vec(IS.get_labels(axis))
+        bus_names = [PSY.get_name(b) for b in PSY.get_components(PSY.ACBus, sys)]
+        @test length(labels) == length(unique(labels))
+        @test Set(labels) == Set(bus_names)
+        for entry in ("PowerFlowVoltageMagnitude__ACBus", "PowerFlowVoltageAngle__ACBus")
+            (values, axis_names) = IS.read_dataset(Float64, reader, "model", entry)
+            @test size(values, 1) == length(bus_names)
+            @test all(isfinite, values)
+        end
+    end
+end
+
+# Builders that parse a case file through PowerFlowFileParser and then change the System, or
+# read a .dyr file, so their artifact would not describe the System they return. A library file
+# outside this list that parses a case file must have an artifact.
+const LIBRARY_FILES_WITHOUT_OUTPUTS =
+    Set([
+        "psid_library.jl",
+        "psidtest_library.jl",
+        "psitest_library.jl",
+        "psytest_library.jl",
+    ])
+const PARSER_BUILDERS_WITHOUT_OUTPUTS = Set([
+    "build_psse_ACTIVSg2000_sys",
+    "build_psse_modified_14bus_sys",
+])
+
+function _parser_builders()
+    builders = Dict{String, String}()
+    library = joinpath(dirname(pathof(PSB)), "library")
+    for file in readdir(library; join = true)
+        for block in split(read(file, String), r"^function "m; keepempty = false)
+            m = match(r"^(\w+)\(", block)
+            if !isnothing(m) && occursin("PowerFlowFileParser", block)
+                builders[m[1]] = basename(file)
+            end
+        end
+    end
+    return builders
+end
+
+@testset "every builder that calls PowerFlowFileParser decides on an artifact" begin
+    parser_builders = _parser_builders()
+    @test !isempty(parser_builders)
+    catalog = PSB.SystemCatalog(PSB.SYSTEM_CATALOG)
+    for descriptors in values(catalog.data), (name, descriptor) in descriptors
+        builder = string(nameof(PSB.get_build_function(descriptor)))
+        has = PSB.has_outputs(PSB.get_category(descriptor), name)
+        if haskey(parser_builders, builder)
+            excluded =
+                parser_builders[builder] in LIBRARY_FILES_WITHOUT_OUTPUTS ||
+                builder in PARSER_BUILDERS_WITHOUT_OUTPUTS
+            @test has == !excluded
+        else
+            @test !has
+        end
+    end
+end
