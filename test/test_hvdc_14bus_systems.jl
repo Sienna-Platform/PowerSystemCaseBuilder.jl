@@ -56,22 +56,4 @@
             end
         end
     end
-
-    @testset "c_sys5_hybrid natural-unit limits" begin
-        sys = build_system(PSITestSystems, "c_sys5_hybrid"; force_build = true)
-        expected = Dict(
-            "RE+battery" => 500.0,
-            "thermal+battery" => 1000.0,
-            "load+battery" => 1000.0,
-            "all_hybrid" => 1500.0,
-        )
-        plants = collect(PSY.get_supplemental_attributes(PSY.HybridPowerPlant, sys))
-        @test Set(PSY.get_name.(plants)) == Set(keys(expected))
-        for plant in plants
-            rating = expected[PSY.get_name(plant)]
-            @test PSY.get_interconnection_rating(plant) == rating
-            @test PSY.get_output_active_power_limits(plant).max == rating
-            @test PSY.get_reactive_power_limits(plant).max == 100.0
-        end
-    end
 end

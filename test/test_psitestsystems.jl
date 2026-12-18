@@ -96,6 +96,7 @@ _plant_limit(limits) = limits.max
                 @test _plant_limit(PSY.get_output_active_power_limits(plant)) == limit
                 @test _plant_limit(PSY.get_input_active_power_limits(plant)) == limit
                 @test PSY.get_reactive_power_limits(plant) == (min = 0.0, max = 100.0)
+                @test isnothing(PSY.get_operation_cost(plant))
             end
         end
     end
@@ -105,6 +106,14 @@ _plant_limit(limits) = limits.max
             r -> PSY.has_time_series(r),
             PSY.get_components(PSY.RenewableDispatch, sys),
         )
+        # The plant member WindBusA and WindBusB share profile 1; WindBusC takes profile 2.
+        profile = Dict(
+            PSY.get_name(r) =>
+                PSY.get_time_series_values(PSY.SingleTimeSeries, r, "max_active_power")
+            for r in PSY.get_components(PSY.RenewableDispatch, sys)
+        )
+        @test profile["WindBusA"] == profile["WindBusB"]
+        @test profile["WindBusA"] != profile["WindBusC"]
         bare = build_system(PSITestSystems, name; add_forecasts = false, force_build = true)
         @test !any(
             r -> PSY.has_time_series(r),
