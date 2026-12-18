@@ -26,6 +26,7 @@ function clear_serialized_systems(name::String)
             @debug "Deleting serialized system archive" archive
             rm(archive; force = true)
         end
+        rm(joinpath(dir, name * "_outputs"); recursive = true, force = true)
     end
     return
 end
@@ -45,6 +46,7 @@ function clear_serialized_system(
         @debug "Deleting serialized system archive at " file_path
         rm(file_path; force = true)
     end
+    rm(_outputs_dir(name, case_args); recursive = true, force = true)
 
     return
 end

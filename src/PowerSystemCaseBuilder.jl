@@ -18,6 +18,8 @@ export PSIDSystems
 export SPISystems
 
 export build_system
+export build_system_with_outputs
+export has_outputs
 export list_categories
 export show_categories
 export list_systems
@@ -177,6 +179,7 @@ include("utils/spi_library_utils.jl")
 include("utils/market_bid_cost_scenarios.jl")
 
 include("build_system.jl")
+include("outputs_artifact.jl")
 include("system_descriptor_data.jl")
 
 end # module
