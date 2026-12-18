@@ -385,7 +385,7 @@ function build_psid_test_threebus_5shaft(; raw_data, kwargs...)
 
     #Reduce generator output
     for g in get_components(Generator, threebus_sys)
-        g.active_power = 0.75
+        g.active_power_setpoint = 0.75
     end
 
     function dyn_gen_five_mass_shaft_order(generator)

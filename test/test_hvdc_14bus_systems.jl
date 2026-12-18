@@ -40,4 +40,20 @@
         @test PSY.get_rated_ac_voltage_from(vsc) == 230.0
         @test PSY.get_rated_ac_voltage_to(vsc) == 87.0
     end
+
+    @testset "MTHVDC DC voltage targets" begin
+        sys = build_system(
+            PSISystems,
+            "MTHVDC_two_RTS_DA_sys_noForecast";
+            force_build = true,
+        )
+        for bus in PSY.get_components(PSY.DCBus, sys)
+            number = PSY.get_number(bus)
+            if number == 701 || number == 901
+                @test PSY.get_voltage_setpoint(bus, u"CU") == 1.0
+            else
+                @test isnothing(PSY.get_voltage_setpoint(bus, u"CU"))
+            end
+        end
+    end
 end

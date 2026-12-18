@@ -17,8 +17,8 @@ function _get_generic_hydro_reservoir_pair(node)
         name = "HydroEnergyReservoirTurbine",
         available = true,
         bus = node,
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 7.0,
         active_power_limits = (min = 0.0, max = 7.0),
         reactive_power_limits = (min = 0.0, max = 7.0),
@@ -167,7 +167,6 @@ function build_c_sys14_hvdc_vsc(;
         name = "VSC_2_3",
         available = true,
         arc = PSY.Arc(nodes[2], nodes[3]),
-        active_power_flow = 0.4,
         rating = 2.0,
         g = 50.0,
         # DC voltage base for the g/dc_voltage_setpoint per-unit values; export requires one whenever g != 0
@@ -176,14 +175,12 @@ function build_c_sys14_hvdc_vsc(;
         dc_control_from = PSY.VSCDCControlModes.DC_VOLTAGE,
         ac_control_from = PSY.VSCACControlModes.AC_REACTIVE_POWER,
         dc_voltage_setpoint_from = 1.05,
-        reactive_power_from = 0.05,
-        power_factor_setpoint_from = 0.4 / hypot(0.4, 0.05),  # matches the P/Q flows above
+        reactive_power_setpoint_from = 0.05,
         # to converter: DC-power control, reactive-power setpoint
         dc_control_to = PSY.VSCDCControlModes.DC_POWER,
         ac_control_to = PSY.VSCACControlModes.AC_REACTIVE_POWER,
         dc_power_setpoint_to = 0.4,
-        reactive_power_to = 0.1,
-        power_factor_setpoint_to = 0.4 / hypot(0.4, 0.1),
+        reactive_power_setpoint_to = 0.1,
         input_basis = u"CU",
     )
     _replace_2_3_line_with_hvdc!(c_sys14_hvdc_vsc, vsc)
@@ -244,7 +241,6 @@ function build_c_sys14_hvdc_lcc(;
         name = "LCC_2_3",
         available = true,
         arc = PSY.Arc(nodes[2], nodes[3]),
-        active_power_flow = 0.0,
         r = 0.05,
         control_mode = PSY.LCCControlMode.POWER,
         power_transfer_setpoint = 0.5,  # 50 MW on the 100 MVA system base
@@ -267,13 +263,11 @@ function build_c_sys14_hvdc_lcc(;
         rectifier_tap_setting = 1.0,
         rectifier_tap_limits = (min = 0.5, max = 1.5),
         rectifier_tap_step = 0.05,
-        rectifier_delay_angle = 0.01,
         rectifier_capacitor_reactance = 0.0,
         inverter_transformer_ratio = 1.0,
         inverter_tap_setting = 1.0,
         inverter_tap_limits = (min = 0.5, max = 1.5),
         inverter_tap_step = 0.05,
-        inverter_extinction_angle = deg2rad(17),
         inverter_capacitor_reactance = 0.0,
         rating = 1.0,
         reactive_power_limits_from = (min = 0.0, max = 0.0),
@@ -724,8 +718,18 @@ function build_c_sys5_re_fuel_cost(;
     io_curve =
         PiecewisePointCurve([(0.0, 0.0), (200.0, 2000.0), (400.0, 4800.0), (600.0, 8400.0)])
     operation_cost_brighton.variable_operation_cost =
-        FuelCurve(io_curve, InfrastructureSystems.CommodityUnits.MMBtu, 1.0) # Use PWL for Brighton
-    set_fuel_cost!(c_sys5_re, th_brighton, Deterministic("fuel_cost", forecast_data))
+        EnergyInputCurve(
+            io_curve,
+            InfrastructureSystems.CommodityUnits.MMBtu,
+            1.0,
+            InfrastructureSystems.CommodityUnits.USD /
+            InfrastructureSystems.CommodityUnits.MMBtu,
+        ) # Use PWL for Brighton
+    set_energy_input_cost!(
+        c_sys5_re,
+        th_brighton,
+        Deterministic("fuel_cost", forecast_data),
+    )
 
     ### Update Solitude Cost ###
     fuel_cost_day1 = ones(24) # Cheap Day 1
@@ -737,8 +741,18 @@ function build_c_sys5_re_fuel_cost(;
 
     operation_cost_solitude = th_solitude.operation_cost
     operation_cost_solitude.variable_operation_cost =
-        FuelCurve(LinearCurve(1.0), InfrastructureSystems.CommodityUnits.MMBtu, 1.0) # Use Linear for Solitude
-    set_fuel_cost!(c_sys5_re, th_solitude, Deterministic("fuel_cost", forecast_data))
+        EnergyInputCurve(
+            LinearCurve(1.0),
+            InfrastructureSystems.CommodityUnits.MMBtu,
+            1.0,
+            InfrastructureSystems.CommodityUnits.USD /
+            InfrastructureSystems.CommodityUnits.MMBtu,
+        ) # Use Linear for Solitude
+    set_energy_input_cost!(
+        c_sys5_re,
+        th_solitude,
+        Deterministic("fuel_cost", forecast_data),
+    )
 
     return c_sys5_re
 end
@@ -1196,8 +1210,8 @@ function _build_c_sys5_hy_pump_energy(; with_turbine, kwargs...)
         name = "PumpTurbine",
         available = true,
         bus = PSY.get_bus(turbine),
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 4.0,
         active_power_limits = (min = 0.1, max = 4.0),
         reactive_power_limits = nothing,
@@ -1207,7 +1221,7 @@ function _build_c_sys5_hy_pump_energy(; with_turbine, kwargs...)
         ramp_limits = nothing,
         time_limits = nothing,
         base_power = 100.0,
-        active_power_pump = 0.0,
+        active_power_pump_setpoint = 0.0,
         efficiency = (turbine = 0.93, pump = 0.93),
         input_basis = u"CU",
     )
@@ -2747,12 +2761,12 @@ function build_c_sys5_events(; add_forecasts, raw_data, sys_kwargs...)
         name = "PVBus5",
         available = true,
         bus = nodes[3],
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 384.0,
         prime_mover_type = PrimeMovers.PVe,
         reactive_power_limits = (min = 0.0, max = 0.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(nothing),
         base_power = 384.0,
         input_basis = u"NU",
@@ -2761,12 +2775,12 @@ function build_c_sys5_events(; add_forecasts, raw_data, sys_kwargs...)
         name = "WindBus1",
         available = true,
         bus = nodes[1],
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 451.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = 0.0, max = 0.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(nothing),
         base_power = 451.0,
         input_basis = u"NU",
@@ -2883,12 +2897,12 @@ function build_c_sys5_events_rt(; add_forecasts, raw_data, sys_kwargs...)
         name = "PVBus5",
         available = true,
         bus = nodes[3],
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 384.0,
         prime_mover_type = PrimeMovers.PVe,
         reactive_power_limits = (min = 0.0, max = 0.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(nothing),
         base_power = 384.0,
         input_basis = u"NU",
@@ -2897,12 +2911,12 @@ function build_c_sys5_events_rt(; add_forecasts, raw_data, sys_kwargs...)
         name = "WindBus1",
         available = true,
         bus = nodes[1],
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 451.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = 0.0, max = 0.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(nothing),
         base_power = 451.0,
         input_basis = u"NU",
@@ -3100,12 +3114,11 @@ function build_sys_ramp_testing(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     gen_ramp = [
@@ -3114,8 +3127,8 @@ function build_sys_ramp_testing(; raw_data, kwargs...)
             available = true,
             status = PSY.OperationalStates.ONLINE,
             bus = node,
-            active_power = 0.20, # Active power
-            reactive_power = 0.010,
+            active_power_setpoint = 0.20, # Active power
+            reactive_power_setpoint = 0.010,
             rating = 0.5,
             prime_mover_type = PSY.PrimeMovers.ST,
             fuel = PSY.ThermalFuels.COAL,
@@ -3137,8 +3150,8 @@ function build_sys_ramp_testing(; raw_data, kwargs...)
             available = true,
             status = PSY.OperationalStates.ONLINE,
             bus = node,
-            active_power = 0.70, # Active Power
-            reactive_power = 0.20,
+            active_power_setpoint = 0.70, # Active Power
+            reactive_power_setpoint = 0.20,
             rating = 2.0,
             prime_mover_type = PSY.PrimeMovers.ST,
             fuel = PSY.ThermalFuels.COAL,
@@ -3431,8 +3444,6 @@ function build_c_sys5_uc_pocket(;
             name = "pocket_$(number)",
             available = true,
             bustype = PSY.ACBusTypes.PQ,
-            angle = 0.0,
-            magnitude = 1.0,
             voltage_limits = (min = 0.95, max = 1.05),
             base_voltage = PSY.get_base_voltage(bus5),
             area = PSY.get_area(bus5),
@@ -3448,8 +3459,6 @@ function build_c_sys5_uc_pocket(;
         line = PSY.Line(;
             name = name,
             available = true,
-            active_power_flow = 0.0,
-            reactive_power_flow = 0.0,
             arc = arc,
             r = PSY.get_r(reference, u"SU"),
             x = PSY.get_x(reference, u"SU"),
@@ -3482,8 +3491,6 @@ function build_c_sys5_uc_switch(;
     switch = PSY.DiscreteControlledACBranch(;
         name = "tie",
         available = true,
-        active_power_flow = 0.0,
-        reactive_power_flow = 0.0,
         arc = PSY.get_arc(line),
         r = 0.0,
         x = 0.05,
@@ -3510,8 +3517,6 @@ function build_c_sys5_uc_parallel_line(;
     copy = PSY.Line(;
         name = "1_copy1",
         available = PSY.get_available(line),
-        active_power_flow = PSY.get_active_power_flow(line, u"SU"),
-        reactive_power_flow = PSY.get_reactive_power_flow(line, u"SU"),
         arc = PSY.get_arc(line),
         r = PSY.get_r(line, u"SU"),
         x = PSY.get_x(line, u"SU"),
@@ -5593,12 +5598,11 @@ function build_duration_test_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     DA_dur = collect(
@@ -5613,8 +5617,8 @@ function build_duration_test_sys(; raw_data, kwargs...)
             available = true,
             status = PSY.OperationalStates.ONLINE,
             bus = node,
-            active_power = 0.40,
-            reactive_power = 0.010,
+            active_power_setpoint = 0.40,
+            reactive_power_setpoint = 0.010,
             rating = 0.5,
             prime_mover_type = PSY.PrimeMovers.ST,
             fuel = PSY.ThermalFuels.COAL,
@@ -5637,8 +5641,8 @@ function build_duration_test_sys(; raw_data, kwargs...)
             available = true,
             status = PSY.OperationalStates.OFFLINE,
             bus = node,
-            active_power = 1.70,
-            reactive_power = 0.20,
+            active_power_setpoint = 1.70,
+            reactive_power_setpoint = 0.20,
             rating = 2.2125,
             prime_mover_type = PSY.PrimeMovers.ST,
             fuel = PSY.ThermalFuels.COAL,
@@ -5767,31 +5771,43 @@ function build_test_RTS_GMLC_sys(; raw_data, add_forecasts, kwargs...)
     end
 end
 
+"""
+Attach `members` to a new `HybridPowerPlant` at `bus`. The limits are in MW, MVA and MVAr;
+`nothing` leaves that side of the interconnection unlimited.
+"""
+function _add_hybrid_plant!(
+    sys,
+    name,
+    bus,
+    members;
+    rating = nothing,
+    active_power_limits = nothing,
+    reactive_power_limits = nothing,
+)
+    plant = PSY.HybridPowerPlant(;
+        name = name,
+        bus = bus,
+        interconnection_rating = rating,
+        input_active_power_limits = active_power_limits,
+        output_active_power_limits = active_power_limits,
+        reactive_power_limits = reactive_power_limits,
+    )
+    for member in members
+        PSY.add_supplemental_attribute!(sys, member, plant)
+    end
+    return plant
+end
+
 function build_test_RTS_GMLC_sys_with_hybrid(; raw_data, add_forecasts, kwargs...)
     sys = build_test_RTS_GMLC_sys(; raw_data, add_forecasts, kwargs...)
     thermal_unit = first(get_components(ThermalStandard, sys))
-    bus = get_bus(thermal_unit)
-    electric_load = first(get_components(PowerLoad, sys))
-    storage = first(get_components(EnergyReservoirStorage, sys))
-    renewable_unit = first(get_components(RenewableDispatch, sys))
-
-    name = "Test H"
-    h_sys = HybridSystem(;
-        name = name,
-        available = true,
-        status = PSY.OperationalStates.ONLINE,
-        bus = bus,
-        active_power = 1.0,
-        reactive_power = 1.0,
-        thermal_unit = thermal_unit,
-        electric_load = electric_load,
-        storage = storage,
-        renewable_unit = renewable_unit,
-        base_power = 100.0,
-        operation_cost = MarketBidCost(nothing),
-        input_basis = u"CU",
-    )
-    add_component!(sys, h_sys)
+    members = [
+        thermal_unit,
+        first(get_components(PowerLoad, sys)),
+        first(get_components(EnergyReservoirStorage, sys)),
+        first(get_components(RenewableDispatch, sys)),
+    ]
+    _add_hybrid_plant!(sys, "Test H", get_bus(thermal_unit), members)
     return sys
 end
 
@@ -6013,313 +6029,113 @@ function build_c_sys5_pglib_sim(; add_forecasts, add_reserves, raw_data, kwargs.
     return c_sys5_uc
 end
 
+# Battery of the 5-bus hybrid plants, idle at the initial operating point.
+function _hybrid_battery5(nodes, bus, name)
+    return PSY.EnergyReservoirStorage(;
+        name = name,
+        prime_mover_type = PrimeMovers.BA,
+        storage_technology_type = StorageTech.OTHER_CHEM,
+        available = true,
+        bus = nodes[bus],
+        storage_capacity = 7.0,
+        storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
+        initial_storage_capacity_level = 5.0 / 7.0,
+        rating = 7.0,
+        active_power_setpoint = 0.0,
+        input_active_power_limits = (min = 0.0, max = 2.0),
+        output_active_power_limits = (min = 0.0, max = 2.0),
+        efficiency = (in = 0.80, out = 0.90),
+        reactive_power_setpoint = 0.0,
+        reactive_power_limits = (min = -2.0, max = 2.0),
+        base_power = 100.0,
+        storage_target = 0.2,
+        operation_cost = PSY.StorageCost(;
+            charge_variable_cost = zero(CostCurve),
+            discharge_variable_cost = zero(CostCurve),
+            fixed = 0.0,
+            start_up = 0.0,
+            shut_down = 0.0,
+            energy_shortage_cost = 50.0,
+            energy_surplus_cost = 40.0,
+        ),
+        input_basis = u"CU",
+    )
+end
+
+"""
+Profile index of each renewable unit of a 5-bus system with one hybrid plant: the plant's
+renewable member takes profile 1, and the units outside the plant take the profiles in name
+order.
+"""
+function _hybrid_renewable_profiles(sys, member)
+    others = [r for r in sorted_components(PSY.RenewableDispatch, sys) if r !== member]
+    return vcat([(1, member)], collect(enumerate(others)))
+end
+
 function build_c_sys5_hybrid(; add_forecasts, raw_data, kwargs...)
     sys_kwargs = filter_kwargs(; kwargs...)
     nodes = nodes5()
     thermals = thermal_generators5(nodes)
     loads = loads5(nodes)
     renewables = renewable_generators5(nodes)
-    _battery(nodes, bus, name) = PSY.EnergyReservoirStorage(;
-        name = name,
-        prime_mover_type = PrimeMovers.BA,
-        storage_technology_type = StorageTech.OTHER_CHEM,
-        available = true,
-        bus = nodes[bus],
-        storage_capacity = 7.0,
-        storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
-        initial_storage_capacity_level = 5.0 / 7.0,
-        rating = 7.0,
-        active_power = 2.0,
-        input_active_power_limits = (min = 0.0, max = 2.0),
-        output_active_power_limits = (min = 0.0, max = 2.0),
-        efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
-        reactive_power_limits = (min = -2.0, max = 2.0),
-        base_power = 100.0,
-        storage_target = 0.2,
-        operation_cost = PSY.StorageCost(;
-            charge_variable_cost = zero(CostCurve),
-            discharge_variable_cost = zero(CostCurve),
-            fixed = 0.0,
-            start_up = 0.0,
-            shut_down = 0.0,
-            energy_shortage_cost = 50.0,
-            energy_surplus_cost = 40.0,
-        ),
-        input_basis = u"CU",
-    )
-    hyd = [
-        HybridSystem(;
-            name = "RE+battery",
-            available = true,
-            status = PSY.OperationalStates.ONLINE,
-            bus = nodes[1],
-            active_power = 6.0,
-            reactive_power = 1.0,
-            thermal_unit = nothing,
-            electric_load = nothing,
-            storage = _battery(nodes, 1, "batt_hybrid_1"),
-            renewable_unit = renewables[1],
-            base_power = 100.0,
-            interconnection_rating = 5.0,
-            interconnection_impedance = Complex(0.1),
-            input_active_power_limits = (min = 0.0, max = 5.0),
-            output_active_power_limits = (min = 0.0, max = 5.0),
-            reactive_power_limits = (min = 0.0, max = 1.0),
-            input_basis = u"CU",
-        ),
-        HybridSystem(;
-            name = "thermal+battery",
-            available = true,
-            status = PSY.OperationalStates.ONLINE,
-            bus = nodes[3],
-            active_power = 9.0,
-            reactive_power = 1.0,
-            thermal_unit = thermals[3],
-            electric_load = nothing,
-            storage = _battery(nodes, 3, "batt_hybrid_2"),
-            renewable_unit = nothing,
-            base_power = 100.0,
-            interconnection_rating = 10.0,
-            interconnection_impedance = Complex(0.1),
-            input_active_power_limits = (min = 0.0, max = 10.0),
-            output_active_power_limits = (min = 0.0, max = 10.0),
-            reactive_power_limits = (min = 0.0, max = 1.0),
-            input_basis = u"CU",
-        ),
-        HybridSystem(;
-            name = "load+battery",
-            available = true,
-            status = PSY.OperationalStates.ONLINE,
-            bus = nodes[3],
-            active_power = 9.0,
-            reactive_power = 1.0,
-            electric_load = loads[2],
-            storage = _battery(nodes, 3, "batt_hybrid_3"),
-            renewable_unit = nothing,
-            base_power = 100.0,
-            interconnection_rating = 10.0,
-            interconnection_impedance = Complex(0.1),
-            input_active_power_limits = (min = 0.0, max = 10.0),
-            output_active_power_limits = (min = 0.0, max = 10.0),
-            reactive_power_limits = (min = 0.0, max = 1.0),
-            input_basis = u"CU",
-        ),
-        HybridSystem(;
-            name = "all_hybrid",
-            available = true,
-            status = PSY.OperationalStates.ONLINE,
-            bus = nodes[4],
-            active_power = 9.0,
-            reactive_power = 1.0,
-            electric_load = loads[3],
-            thermal_unit = thermals[4],
-            storage = _battery(nodes, 4, "batt_hybrid_4"),
-            renewable_unit = renewables[2],
-            base_power = 100.0,
-            interconnection_rating = 15.0,
-            interconnection_impedance = Complex(0.1),
-            input_active_power_limits = (min = 0.0, max = 15.0),
-            output_active_power_limits = (min = 0.0, max = 15.0),
-            reactive_power_limits = (min = 0.0, max = 1.0),
-            input_basis = u"CU",
-        ),
+    batteries = [
+        _hybrid_battery5(nodes, bus, "batt_hybrid_$ix") for
+        (ix, bus) in enumerate((1, 3, 3, 4))
     ]
+    # Every member sits on the bus of its plant.
+    PSY.set_bus!(renewables[1], nodes[1])
+    PSY.set_bus!(thermals[3], nodes[3])
+    PSY.set_bus!(loads[2], nodes[3])
+    PSY.set_bus!(loads[3], nodes[4])
+    PSY.set_bus!(thermals[4], nodes[4])
+    PSY.set_bus!(renewables[2], nodes[4])
     c_sys5_hybrid = PSY.System(
         100.0,
         nodes,
-        loads[1:1],
+        thermals[3:4],
+        renewables[1:2],
+        loads,
+        batteries,
         branches5(nodes);
         time_series_in_memory = get(sys_kwargs, :time_series_in_memory, true),
         sys_kwargs...,
     )
-
-    for d in hyd
-        PSY.add_component!(c_sys5_hybrid, d)
-        set_operation_cost!(d, MarketBidCost(nothing))
-    end
-
-    if add_forecasts
-        for (ix, l) in enumerate(sorted_components(PSY.PowerLoad, c_sys5_hybrid))
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ini_time = TimeSeries.timestamp(load_timeseries_DA[t][ix])[1]
-                forecast_data[ini_time] = load_timeseries_DA[t][ix]
-            end
-            add_time_series!(
-                c_sys5_hybrid,
-                l,
-                PSY.Deterministic(
-                    "max_active_power",
-                    forecast_data;
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                l,
-                PSY.SingleTimeSeries(
-                    "max_active_power",
-                    load_single_timeseries_DA[ix];
-                    component_base("active_power")...,
-                ),
-            )
-        end
-        _load_devices = filter!(
-            x -> !isnothing(PSY.get_electric_load(x)),
-            collect(PSY.get_components(PSY.HybridSystem, c_sys5_hybrid)),
-        )
-        for (ix, hy) in enumerate(_load_devices)
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ini_time = TimeSeries.timestamp(load_timeseries_DA[t][ix])[1]
-                forecast_data[ini_time] = load_timeseries_DA[t][ix]
-            end
-            add_time_series!(
-                c_sys5_hybrid,
-                PSY.get_electric_load(hy),
-                PSY.Deterministic(
-                    "max_active_power",
-                    forecast_data;
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                PSY.get_electric_load(hy),
-                PSY.SingleTimeSeries(
-                    "max_active_power",
-                    load_single_timeseries_DA[ix];
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.copy_subcomponent_time_series!(hy, PSY.get_electric_load(hy))
-        end
-        _re_devices = filter!(
-            x -> !isnothing(PSY.get_renewable_unit(x)),
-            collect(PSY.get_components(PSY.HybridSystem, c_sys5_hybrid)),
-        )
-        for (ix, hy) in enumerate(_re_devices)
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ini_time = TimeSeries.timestamp(ren_timeseries_DA[t][ix])[1]
-                forecast_data[ini_time] = ren_timeseries_DA[t][ix]
-            end
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                PSY.get_renewable_unit(hy),
-                PSY.Deterministic(
-                    "max_active_power",
-                    forecast_data;
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                PSY.get_renewable_unit(hy),
-                PSY.SingleTimeSeries(
-                    "max_active_power",
-                    ren_single_timeseries_DA[ix];
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.copy_subcomponent_time_series!(hy, PSY.get_renewable_unit(hy))
-        end
-        for (ix, h) in enumerate(sorted_components(PSY.HybridSystem, c_sys5_hybrid))
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ini_time = TimeSeries.timestamp(hybrid_cost_ts[t])[1]
-                forecast_data[ini_time] = hybrid_cost_ts[t]
-            end
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                h,
-                PSY.Deterministic("variable_cost", forecast_data),
-            )
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                h,
-                PSY.SingleTimeSeries("variable_cost", hybrid_cost_single_ts),
-            )
-        end
-    end
-
-    return c_sys5_hybrid
-end
-
-function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
-    sys_kwargs = filter_kwargs(; kwargs...)
-    nodes = nodes5()
-    thermals = thermal_generators5(nodes)
-    loads = loads5(nodes)
-    renewables = renewable_generators5(nodes)
-    branches = branches5(nodes)
-    _battery(nodes, bus, name) = PSY.EnergyReservoirStorage(;
-        name = name,
-        prime_mover_type = PrimeMovers.BA,
-        storage_technology_type = StorageTech.OTHER_CHEM,
-        available = true,
-        bus = nodes[bus],
-        storage_capacity = 7.0,
-        storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
-        initial_storage_capacity_level = 5.0 / 7.0,
-        rating = 7.0,
-        active_power = 2.0,
-        input_active_power_limits = (min = 0.0, max = 2.0),
-        output_active_power_limits = (min = 0.0, max = 2.0),
-        efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
-        reactive_power_limits = (min = -2.0, max = 2.0),
-        base_power = 100.0,
-        storage_target = 0.2,
-        operation_cost = PSY.StorageCost(;
-            charge_variable_cost = zero(CostCurve),
-            discharge_variable_cost = zero(CostCurve),
-            fixed = 0.0,
-            start_up = 0.0,
-            shut_down = 0.0,
-            energy_shortage_cost = 50.0,
-            energy_surplus_cost = 40.0,
-        ),
-        input_basis = u"CU",
+    _add_hybrid_plant!(
+        c_sys5_hybrid,
+        "RE+battery",
+        nodes[1],
+        [batteries[1], renewables[1]];
+        rating = 500.0,
+        active_power_limits = (min = 0.0, max = 500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
-    hyd = [
-        HybridSystem(;
-            name = "RE+battery",
-            available = true,
-            status = PSY.OperationalStates.ONLINE,
-            bus = nodes[1],
-            active_power = 6.0,
-            reactive_power = 1.0,
-            thermal_unit = nothing,
-            electric_load = nothing,
-            storage = _battery(nodes, 1, "batt_hybrid_1"),
-            renewable_unit = renewables[1],
-            base_power = 100.0,
-            interconnection_rating = 5.0,
-            interconnection_impedance = Complex(0.1),
-            input_active_power_limits = (min = 0.0, max = 5.0),
-            output_active_power_limits = (min = 0.0, max = 5.0),
-            reactive_power_limits = (min = 0.0, max = 1.0),
-            input_basis = u"CU",
-        ),
-    ]
-
-    c_sys5_hybrid = PSY.System(
-        100.0,
-        nodes,
-        thermals,
-        renewables,
-        loads,
-        branches;
-        time_series_in_memory = get(sys_kwargs, :time_series_in_memory, true),
-        sys_kwargs...,
+    _add_hybrid_plant!(
+        c_sys5_hybrid,
+        "thermal+battery",
+        nodes[3],
+        [thermals[3], batteries[2]];
+        rating = 1000.0,
+        active_power_limits = (min = 0.0, max = 1000.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
     )
-
-    for d in hyd
-        PSY.add_component!(c_sys5_hybrid, d)
-        set_operation_cost!(d, MarketBidCost(nothing))
-    end
+    _add_hybrid_plant!(
+        c_sys5_hybrid,
+        "load+battery",
+        nodes[3],
+        [loads[2], batteries[3]];
+        rating = 1000.0,
+        active_power_limits = (min = 0.0, max = 1000.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
+    )
+    _add_hybrid_plant!(
+        c_sys5_hybrid,
+        "all_hybrid",
+        nodes[4],
+        [loads[3], thermals[4], batteries[4], renewables[2]];
+        rating = 1500.0,
+        active_power_limits = (min = 0.0, max = 1500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
+    )
 
     if add_forecasts
         for (ix, l) in enumerate(sorted_components(PSY.PowerLoad, c_sys5_hybrid))
@@ -6372,19 +6188,53 @@ function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
                 ),
             )
         end
-        _re_devices = filter!(
-            x -> !isnothing(PSY.get_renewable_unit(x)),
-            collect(PSY.get_components(PSY.HybridSystem, c_sys5_hybrid)),
-        )
-        for (ix, hy) in enumerate(_re_devices)
+    end
+
+    return c_sys5_hybrid
+end
+
+function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
+    sys_kwargs = filter_kwargs(; kwargs...)
+    nodes = nodes5()
+    thermals = thermal_generators5(nodes)
+    loads = loads5(nodes)
+    renewables = renewable_generators5(nodes)
+    branches = branches5(nodes)
+    battery = _hybrid_battery5(nodes, 1, "batt_hybrid_1")
+    PSY.set_bus!(renewables[1], nodes[1])
+
+    c_sys5_hybrid = PSY.System(
+        100.0,
+        nodes,
+        thermals,
+        renewables,
+        loads,
+        [battery],
+        branches;
+        time_series_in_memory = get(sys_kwargs, :time_series_in_memory, true),
+        sys_kwargs...,
+    )
+
+    _add_hybrid_plant!(
+        c_sys5_hybrid,
+        "RE+battery",
+        nodes[1],
+        [battery, renewables[1]];
+        rating = 500.0,
+        active_power_limits = (min = 0.0, max = 500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
+    )
+
+    if add_forecasts
+        for (ix, l) in enumerate(sorted_components(PSY.PowerLoad, c_sys5_hybrid))
             forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
             for t in 1:2
-                ini_time = TimeSeries.timestamp(ren_timeseries_DA[t][ix])[1]
-                forecast_data[ini_time] = ren_timeseries_DA[t][ix]
+                ini_time = TimeSeries.timestamp(load_timeseries_DA[t][ix])[1]
+                forecast_data[ini_time] = load_timeseries_DA[t][ix]
             end
-            PSY.add_time_series!(
+            add_time_series!(
                 c_sys5_hybrid,
-                PSY.get_renewable_unit(hy),
+                l,
                 PSY.Deterministic(
                     "max_active_power",
                     forecast_data;
@@ -6393,30 +6243,37 @@ function build_c_sys5_hybrid_uc(; add_forecasts, raw_data, kwargs...)
             )
             PSY.add_time_series!(
                 c_sys5_hybrid,
-                PSY.get_renewable_unit(hy),
+                l,
+                PSY.SingleTimeSeries(
+                    "max_active_power",
+                    load_single_timeseries_DA[ix];
+                    component_base("active_power")...,
+                ),
+            )
+        end
+        for (ix, re) in _hybrid_renewable_profiles(c_sys5_hybrid, renewables[1])
+            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
+            for t in 1:2
+                ini_time = TimeSeries.timestamp(ren_timeseries_DA[t][ix])[1]
+                forecast_data[ini_time] = ren_timeseries_DA[t][ix]
+            end
+            add_time_series!(
+                c_sys5_hybrid,
+                re,
+                PSY.Deterministic(
+                    "max_active_power",
+                    forecast_data;
+                    component_base("active_power")...,
+                ),
+            )
+            PSY.add_time_series!(
+                c_sys5_hybrid,
+                re,
                 PSY.SingleTimeSeries(
                     "max_active_power",
                     ren_single_timeseries_DA[ix];
                     component_base("active_power")...,
                 ),
-            )
-            PSY.copy_subcomponent_time_series!(hy, PSY.get_renewable_unit(hy))
-        end
-        for (ix, h) in enumerate(sorted_components(PSY.HybridSystem, c_sys5_hybrid))
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ini_time = TimeSeries.timestamp(hybrid_cost_ts[t])[1]
-                forecast_data[ini_time] = hybrid_cost_ts[t]
-            end
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                h,
-                PSY.Deterministic("variable_cost", forecast_data),
-            )
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                h,
-                PSY.SingleTimeSeries("variable_cost", hybrid_cost_single_ts),
             )
         end
     end
@@ -6431,56 +6288,8 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
     loads = loads5(nodes)
     branches = branches5(nodes)
     renewables = renewable_generators5(nodes)
-    _battery(nodes, bus, name) = PSY.EnergyReservoirStorage(;
-        name = name,
-        prime_mover_type = PrimeMovers.BA,
-        storage_technology_type = StorageTech.OTHER_CHEM,
-        available = true,
-        bus = nodes[bus],
-        storage_capacity = 7.0,
-        storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
-        initial_storage_capacity_level = 5.0 / 7.0,
-        rating = 7.0,
-        active_power = 2.0,
-        input_active_power_limits = (min = 0.0, max = 2.0),
-        output_active_power_limits = (min = 0.0, max = 2.0),
-        efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
-        reactive_power_limits = (min = -2.0, max = 2.0),
-        base_power = 100.0,
-        storage_target = 0.2,
-        operation_cost = PSY.StorageCost(;
-            charge_variable_cost = zero(CostCurve),
-            discharge_variable_cost = zero(CostCurve),
-            fixed = 0.0,
-            start_up = 0.0,
-            shut_down = 0.0,
-            energy_shortage_cost = 50.0,
-            energy_surplus_cost = 40.0,
-        ),
-        input_basis = u"CU",
-    )
-    hyd = [
-        HybridSystem(;
-            name = "RE+battery",
-            available = true,
-            status = PSY.OperationalStates.ONLINE,
-            bus = nodes[1],
-            active_power = 6.0,
-            reactive_power = 1.0,
-            thermal_unit = nothing,
-            electric_load = nothing,
-            storage = _battery(nodes, 1, "batt_hybrid_1"),
-            renewable_unit = renewables[1],
-            base_power = 100.0,
-            interconnection_rating = 5.0,
-            interconnection_impedance = Complex(0.1),
-            input_active_power_limits = (min = 0.0, max = 5.0),
-            output_active_power_limits = (min = 0.0, max = 5.0),
-            reactive_power_limits = (min = 0.0, max = 1.0),
-            input_basis = u"CU",
-        ),
-    ]
+    battery = _hybrid_battery5(nodes, 1, "batt_hybrid_1")
+    PSY.set_bus!(renewables[1], nodes[1])
 
     c_sys5_hybrid = PSY.System(
         100.0,
@@ -6488,15 +6297,21 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
         thermals,
         renewables,
         loads,
+        [battery],
         branches;
         time_series_in_memory = get(sys_kwargs, :time_series_in_memory, true),
         sys_kwargs...,
     )
 
-    for d in hyd
-        PSY.add_component!(c_sys5_hybrid, d)
-        set_operation_cost!(d, MarketBidCost(nothing))
-    end
+    _add_hybrid_plant!(
+        c_sys5_hybrid,
+        "RE+battery",
+        nodes[1],
+        [battery, renewables[1]];
+        rating = 500.0,
+        active_power_limits = (min = 0.0, max = 500.0),
+        reactive_power_limits = (min = 0.0, max = 100.0),
+    )
 
     if add_forecasts
         for (ix, l) in enumerate(sorted_components(PSY.PowerLoad, c_sys5_hybrid))
@@ -6528,7 +6343,7 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
                 ),
             )
         end
-        for (ix, l) in enumerate(sorted_components(PSY.RenewableGen, c_sys5_hybrid))
+        for (ix, l) in _hybrid_renewable_profiles(c_sys5_hybrid, renewables[1])
             forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
             for t in 1:2
                 ta = ren_timeseries_DA[t][ix]
@@ -6555,57 +6370,6 @@ function build_c_sys5_hybrid_ed(; add_forecasts, raw_data, kwargs...)
                     ren_single_timeseries_RT[ix];
                     component_base("active_power")...,
                 ),
-            )
-        end
-        _re_devices = filter!(
-            x -> !isnothing(PSY.get_renewable_unit(x)),
-            collect(PSY.get_components(PSY.HybridSystem, c_sys5_hybrid)),
-        )
-        for (ix, hy) in enumerate(_re_devices)
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ta = ren_timeseries_DA[t][ix]
-                for i in 1:length(ta)
-                    ini_time = timestamp(ta[i])
-                    data = when(ren_timeseries_RT[t][ix], hour, hour(ini_time[1]))
-                    forecast_data[ini_time[1]] = data
-                end
-            end
-            #applying a patch for the time being with "hy"
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                PSY.get_renewable_unit(hy),
-                PSY.Deterministic(
-                    "max_active_power",
-                    forecast_data;
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                PSY.get_renewable_unit(hy),
-                PSY.SingleTimeSeries(
-                    "max_active_power",
-                    ren_single_timeseries_RT[ix];
-                    component_base("active_power")...,
-                ),
-            )
-            PSY.copy_subcomponent_time_series!(hy, PSY.get_renewable_unit(hy))
-        end
-        for (ix, h) in enumerate(sorted_components(PSY.HybridSystem, c_sys5_hybrid))
-            forecast_data = SortedDict{Dates.DateTime, TimeSeries.TimeArray}()
-            for t in 1:2
-                ta = hybrid_cost_ts[t]
-                for i in 1:length(ta)
-                    ini_time = timestamp(ta[i])
-                    data = when(hybrid_cost_ts_RT[t][1], hour, hour(ini_time[1]))
-                    forecast_data[ini_time[1]] = data
-                end
-            end
-            PSY.add_time_series!(
-                c_sys5_hybrid,
-                h,
-                PSY.Deterministic("variable_cost", forecast_data),
             )
         end
     end
@@ -6621,12 +6385,11 @@ function build_hydro_test_case_b_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -6689,12 +6452,11 @@ function build_hydro_test_case_c_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -6757,12 +6519,11 @@ function build_hydro_test_case_d_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -6824,12 +6585,11 @@ function build_hydro_test_case_e_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -6891,12 +6651,11 @@ function build_hydro_test_case_f_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -6958,12 +6717,11 @@ function build_batt_test_case_b_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -6976,12 +6734,12 @@ function build_batt_test_case_b_sys(; raw_data, kwargs...)
         name = "WindBusC",
         available = true,
         bus = node,
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 120.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = -80.0, max = 80.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(CostCurve(LinearCurve(0.220))),
         base_power = 120.0,
         input_basis = u"NU",
@@ -6997,11 +6755,11 @@ function build_batt_test_case_b_sys(; raw_data, kwargs...)
         storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
         initial_storage_capacity_level = 5.0 / 7.0,
         rating = 7.0,
-        active_power = 2.0,
+        active_power_setpoint = 2.0,
         input_active_power_limits = (min = 0.0, max = 2.0),
         output_active_power_limits = (min = 0.0, max = 2.0),
         efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
+        reactive_power_setpoint = 0.0,
         reactive_power_limits = (min = -2.0, max = 2.0),
         base_power = 100.0,
         storage_target = 0.2,
@@ -7063,12 +6821,11 @@ function build_batt_test_case_c_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -7081,12 +6838,12 @@ function build_batt_test_case_c_sys(; raw_data, kwargs...)
         name = "WindBusC",
         available = true,
         bus = node,
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 120.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = -80.0, max = 80.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(CostCurve(LinearCurve(0.220))),
         base_power = 120.0,
         input_basis = u"NU",
@@ -7102,11 +6859,11 @@ function build_batt_test_case_c_sys(; raw_data, kwargs...)
         storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
         initial_storage_capacity_level = 2.0 / 7.0,
         rating = 7.0,
-        active_power = 2.0,
+        active_power_setpoint = 2.0,
         input_active_power_limits = (min = 0.0, max = 2.0),
         output_active_power_limits = (min = 0.0, max = 2.0),
         efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
+        reactive_power_setpoint = 0.0,
         reactive_power_limits = (min = -2.0, max = 2.0),
         base_power = 100.0,
         storage_target = 0.2,
@@ -7168,12 +6925,11 @@ function build_batt_test_case_d_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -7186,12 +6942,12 @@ function build_batt_test_case_d_sys(; raw_data, kwargs...)
         name = "WindBusC",
         available = true,
         bus = node,
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 120.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = -80.0, max = 80.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(CostCurve(LinearCurve(0.220))),
         base_power = 120.0,
         input_basis = u"NU",
@@ -7207,11 +6963,11 @@ function build_batt_test_case_d_sys(; raw_data, kwargs...)
         storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
         initial_storage_capacity_level = 2.0 / 7.0,
         rating = 7.0,
-        active_power = 2.0,
+        active_power_setpoint = 2.0,
         input_active_power_limits = (min = 0.0, max = 2.0),
         output_active_power_limits = (min = 0.0, max = 2.0),
         efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
+        reactive_power_setpoint = 0.0,
         reactive_power_limits = (min = -2.0, max = 2.0),
         base_power = 100.0,
         storage_target = 0.2,
@@ -7273,12 +7029,11 @@ function build_batt_test_case_e_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -7291,12 +7046,12 @@ function build_batt_test_case_e_sys(; raw_data, kwargs...)
         name = "WindBusC",
         available = true,
         bus = node,
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 120.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = -80.0, max = 80.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(CostCurve(LinearCurve(0.220))),
         base_power = 120.0,
         input_basis = u"NU",
@@ -7312,11 +7067,11 @@ function build_batt_test_case_e_sys(; raw_data, kwargs...)
         storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
         initial_storage_capacity_level = 2.0 / 7.0,
         rating = 7.0,
-        active_power = 2.0,
+        active_power_setpoint = 2.0,
         input_active_power_limits = (min = 0.0, max = 2.0),
         output_active_power_limits = (min = 0.0, max = 2.0),
         efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
+        reactive_power_setpoint = 0.0,
         reactive_power_limits = (min = -2.0, max = 2.0),
         base_power = 100.0,
         storage_target = 0.2,
@@ -7378,12 +7133,11 @@ function build_batt_test_case_f_sys(; raw_data, kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.2, 0.9861, 100.0, 1.0, 2.0)
     time_periods = collect(
@@ -7396,12 +7150,12 @@ function build_batt_test_case_f_sys(; raw_data, kwargs...)
         name = "WindBusC",
         available = true,
         bus = node,
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 120.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = -80.0, max = 80.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(CostCurve(LinearCurve(0.220))),
         base_power = 120.0,
         input_basis = u"NU",
@@ -7417,11 +7171,11 @@ function build_batt_test_case_f_sys(; raw_data, kwargs...)
         storage_level_limits = (min = 0.10 / 7.0, max = 7.0 / 7.0),
         initial_storage_capacity_level = 2.0 / 7.0,
         rating = 7.0,
-        active_power = 2.0,
+        active_power_setpoint = 2.0,
         input_active_power_limits = (min = 0.0, max = 2.0),
         output_active_power_limits = (min = 0.0, max = 2.0),
         efficiency = (in = 0.80, out = 0.90),
-        reactive_power = 0.0,
+        reactive_power_setpoint = 0.0,
         reactive_power_limits = (min = -2.0, max = 2.0),
         base_power = 100.0,
         storage_target = 0.2,
@@ -7700,8 +7454,6 @@ function build_c_sys5_radial(; raw_data, kwargs...)
         name = "nodeC_ext1",
         available = true,
         bustype = ACBusTypes.PQ,
-        angle = 0.0,
-        magnitude = 1.0,
         voltage_limits = (min = 0.9, max = 1.05),
         base_voltage = 230.0,
         area = nothing,
@@ -7714,8 +7466,6 @@ function build_c_sys5_radial(; raw_data, kwargs...)
         name = "nodeC_ext2",
         available = true,
         bustype = ACBusTypes.PQ,
-        angle = 0.0,
-        magnitude = 1.0,
         voltage_limits = (min = 0.9, max = 1.05),
         base_voltage = 230.0,
         area = nothing,
@@ -7731,8 +7481,6 @@ function build_c_sys5_radial(; raw_data, kwargs...)
     line_C_to_ext1 = Line(;
         name = "C_to_ext1",
         available = true,
-        active_power_flow = 0.0,
-        reactive_power_flow = 0.0,
         arc = Arc(; from = busC, to = busC_ext1),
         #r = 0.00281,
         r = 0.0,
@@ -7746,8 +7494,6 @@ function build_c_sys5_radial(; raw_data, kwargs...)
     line_ext1_to_ext2 = Line(;
         name = "ext1_to_ext2",
         available = true,
-        active_power_flow = 0.0,
-        reactive_power_flow = 0.0,
         arc = Arc(; from = busC_ext1, to = busC_ext2),
         #r = 0.00281,
         r = 0.0,
@@ -7875,7 +7621,7 @@ function build_two_area_pjm_DA(; add_forecasts, add_reserves, raw_data, sys_kwar
     exchange_1_2 = AreaInterchange(;
         name = "1_2",
         available = true,
-        active_power_flow = 0.0,
+        scheduled_transfer = 0.0,
         from_area = area1,
         to_area = area2,
         flow_limits = (from_to = 1.5, to_from = 1.5),
@@ -7887,8 +7633,6 @@ function build_two_area_pjm_DA(; add_forecasts, add_reserves, raw_data, sys_kwar
     inter_area_line = Line(;
         name = "inter_area_line",
         available = true,
-        active_power_flow = 0.0,
-        reactive_power_flow = 0.0,
         rating = 10.0,
         angle_limits = (-1.571, 1.571),
         r = 0.003,
@@ -7916,12 +7660,12 @@ function build_two_area_pjm_DA(; add_forecasts, add_reserves, raw_data, sys_kwar
         name = "PVBus5",
         available = true,
         bus = nodes_area1[3],
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 384.0,
         prime_mover_type = PrimeMovers.PVe,
         reactive_power_limits = (min = 0.0, max = 0.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(nothing),
         base_power = 384.0,
         input_basis = u"NU",
@@ -7930,12 +7674,12 @@ function build_two_area_pjm_DA(; add_forecasts, add_reserves, raw_data, sys_kwar
         name = "WindBus1",
         available = true,
         bus = nodes_area2[1],
-        active_power = 0.0,
-        reactive_power = 0.0,
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
         rating = 451.0,
         prime_mover_type = PrimeMovers.WT,
         reactive_power_limits = (min = 0.0, max = 0.0),
-        power_factor = 1.0,
+        power_factor_setpoint = 1.0,
         operation_cost = RenewableGenerationCost(nothing),
         base_power = 451.0,
         input_basis = u"NU",
@@ -8137,12 +7881,11 @@ function _build_cost_base_test_sys(; kwargs...)
             "nodeA",
             true,
             "REF",
-            0,
-            1.0,
             (min = 0.9, max = 1.05),
             230,
             nothing,
             nothing,
+            1.0,
         )
     load = PSY.PowerLoad("Bus1", true, node, 0.4, 0.9861, 100.0, 1.0, 2.0)
 
@@ -8151,8 +7894,8 @@ function _build_cost_base_test_sys(; kwargs...)
         available = true,
         status = OperationalStates.ONLINE,
         bus = node,
-        active_power = 1.70,
-        reactive_power = 0.20,
+        active_power_setpoint = 1.70,
+        reactive_power_setpoint = 0.20,
         rating = 2.2125,
         prime_mover_type = PrimeMovers.ST,
         fuel = ThermalFuels.COAL,
@@ -8280,10 +8023,11 @@ function build_pwl_average_fuel_test_sys(; kwargs...)
     vc = get_variable_operation_cost(oc)
     set_variable_operation_cost!(
         oc,
-        FuelCurve(
+        EnergyInputCurve(
             AverageRateCurve(get_value_curve(vc)),
-            InfrastructureSystems.CommodityUnits.MMBtu,
-            get_fuel_cost(vc),
+            PSY.get_energy_input_units(vc),
+            get_energy_input_cost(vc),
+            PSY.get_energy_input_cost_units(vc),
         ),
     )
     PSY.add_component!(base_sys, test_gen)

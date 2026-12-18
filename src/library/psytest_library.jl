@@ -162,24 +162,22 @@ function build_dynamic_inverter_sys(; kwargs...)
             "Bus 1", #Name
             true, #available
             "REF", #BusType (REF, PV, PQ)
-            0, #Angle in radians
-            1.06, #Voltage in pu
             (min = 0.94, max = 1.06), #Voltage limits in pu
-            69,
+            69, #Base voltage in kV
             nothing,
             nothing,
-        ), #Base voltage in kV
+            1.06, #Voltage setpoint in pu
+        ),
         PSY.ACBus(
             2,
             "Bus 2",
             true, #available
             "PV",
-            0,
-            1.045,
             (min = 0.94, max = 1.06),
             69,
             nothing,
             nothing,
+            1.045,
         ),
     ]
 
@@ -193,10 +191,10 @@ function build_dynamic_inverter_sys(; kwargs...)
         storage_level_limits = (min = 5.0 / 100.0, max = 100.0 / 100.0),
         initial_storage_capacity_level = 5.0 / 100.0,
         rating = 0.0275, #Value in per_unit of the system
-        active_power = 0.01375,
+        active_power_setpoint = 0.01375,
         input_active_power_limits = (min = 0.0, max = 50.0),
         output_active_power_limits = (min = 0.0, max = 50.0),
-        reactive_power = 0.0,
+        reactive_power_setpoint = 0.0,
         reactive_power_limits = (min = -50.0, max = 50.0),
         efficiency = (in = 0.80, out = 0.90),
         base_power = 100.0,
@@ -211,8 +209,6 @@ function build_dynamic_inverter_sys(; kwargs...)
         PSY.Line(
             "Line1", #name
             true, #available
-            0.0, #active power flow initial condition (from-to)
-            0.0, #reactive power flow initial condition (from-to)
             Arc(; from = nodes_OMIB[1], to = nodes_OMIB[2]), #Connection between buses
             0.01, #resistance in pu
             0.05, #reactance in pu

@@ -1,16 +1,6 @@
-# HybridSystem is slated for deletion. PowerSystems copies its subcomponent time series again
-# on a document import, so these systems do not survive the cache round trip.
-const HYBRID_SYSTEMS = Set([
-    "c_sys5_hybrid",
-    "c_sys5_hybrid_ed",
-    "c_sys5_hybrid_uc",
-    "test_RTS_GMLC_sys_with_hybrid",
-])
-
 @testset "Test Serialization/De-Serialization PSI Cases" begin
     system_catalog = SystemCatalog(SYSTEM_CATALOG)
     for (name, descriptor) in system_catalog.data[PSITestSystems]
-        name in HYBRID_SYSTEMS && continue
         @testset "Test Serialization/De-Serialization for $name" begin
             # build a new system from scratch
             supported_args_permutations = PSB.get_supported_args_permutations(descriptor)
@@ -69,4 +59,70 @@ end
         @test length(PSY.get_components(PSY.StandardLoad, sys)) >= 1
     end
     test_c_sys5_all_components()
+end
+
+# Plant name => (member names, interconnection limit in MW); `nothing` is no limit.
+const HYBRID_PLANTS = Dict(
+    "c_sys5_hybrid" => Dict(
+        "RE+battery" => (["WindBusA", "batt_hybrid_1"], 500.0),
+        "thermal+battery" => (["Solitude", "batt_hybrid_2"], 1000.0),
+        "load+battery" => (["Bus3", "batt_hybrid_3"], 1000.0),
+        "all_hybrid" => (["Bus4", "Sundance", "WindBusB", "batt_hybrid_4"], 1500.0),
+    ),
+    "c_sys5_hybrid_uc" => Dict("RE+battery" => (["WindBusA", "batt_hybrid_1"], 500.0)),
+    "c_sys5_hybrid_ed" => Dict("RE+battery" => (["WindBusA", "batt_hybrid_1"], 500.0)),
+)
+
+_plant_limit(::Nothing) = nothing
+_plant_limit(limits) = limits.max
+
+@testset "Hybrid test systems hold HybridPowerPlant members" begin
+    for (name, expected) in HYBRID_PLANTS
+        fresh = build_system(PSITestSystems, name; force_build = true)
+        cached = build_system(PSITestSystems, name)
+        for sys in (fresh, cached)
+            plants = Dict(
+                PSY.get_name(p) => p for
+                p in PSY.get_supplemental_attributes(PSY.HybridPowerPlant, sys)
+            )
+            @test Set(keys(plants)) == Set(keys(expected))
+            for (plant_name, (members, limit)) in expected
+                plant = plants[plant_name]
+                attached = PSY.get_associated_components(sys, plant)
+                @test Set(PSY.get_name.(attached)) == Set(members)
+                bus = PSY.get_bus(plant)
+                @test all(m -> PSY.get_bus(m) === bus, attached)
+                @test PSY.get_interconnection_rating(plant) == limit
+                @test _plant_limit(PSY.get_output_active_power_limits(plant)) == limit
+                @test _plant_limit(PSY.get_input_active_power_limits(plant)) == limit
+                @test PSY.get_reactive_power_limits(plant) == (min = 0.0, max = 100.0)
+                @test isnothing(PSY.get_operation_cost(plant))
+            end
+        end
+    end
+    for name in ("c_sys5_hybrid_uc", "c_sys5_hybrid_ed")
+        sys = build_system(PSITestSystems, name)
+        @test all(
+            r -> PSY.has_time_series(r),
+            PSY.get_components(PSY.RenewableDispatch, sys),
+        )
+        # The plant member WindBusA and WindBusB share profile 1; WindBusC takes profile 2.
+        profile = Dict(
+            PSY.get_name(r) =>
+                PSY.get_time_series_values(PSY.SingleTimeSeries, r, "max_active_power")
+            for r in PSY.get_components(PSY.RenewableDispatch, sys)
+        )
+        @test profile["WindBusA"] == profile["WindBusB"]
+        @test profile["WindBusA"] != profile["WindBusC"]
+        bare = build_system(PSITestSystems, name; add_forecasts = false, force_build = true)
+        @test !any(
+            r -> PSY.has_time_series(r),
+            PSY.get_components(PSY.RenewableDispatch, bare),
+        )
+    end
+    rts = build_system(PSITestSystems, "test_RTS_GMLC_sys_with_hybrid")
+    plant = only(PSY.get_supplemental_attributes(PSY.HybridPowerPlant, rts))
+    @test PSY.get_name(plant) == "Test H"
+    @test length(PSY.get_associated_components(rts, plant)) == 4
+    @test isnothing(PSY.get_output_active_power_limits(plant))
 end
