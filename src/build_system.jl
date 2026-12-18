@@ -1,4 +1,23 @@
 """
+Split the keyword arguments of a build into those for the `System` and those for the case,
+and reject any that neither takes.
+"""
+function _split_build_kwargs(sys_descriptor::SystemDescriptor; kwargs...)
+    sys_kwargs = filter_kwargs(; kwargs...)
+    case_kwargs = filter_descriptor_kwargs(sys_descriptor; kwargs...)
+    if length(kwargs) > length(sys_kwargs) + length(case_kwargs)
+        unexpected = setdiff(keys(kwargs), union(keys(sys_kwargs), keys(case_kwargs)))
+        error("These keyword arguments are not supported: $unexpected")
+    end
+
+    duplicates = intersect(keys(sys_kwargs), keys(case_kwargs))
+    if !isempty(duplicates)
+        error("System kwargs and case kwargs have overlapping keys: $duplicates")
+    end
+    return (sys_kwargs, case_kwargs)
+end
+
+"""
 Builds a [`PowerSystems.System`](@extref) from one of the predefined categories of test
 systems
 
@@ -28,17 +47,7 @@ function build_system(
     kwargs...,
 )
     sys_descriptor = get_system_descriptor(category, system_catalog, name)
-    sys_kwargs = filter_kwargs(; kwargs...)
-    case_kwargs = filter_descriptor_kwargs(sys_descriptor; kwargs...)
-    if length(kwargs) > length(sys_kwargs) + length(case_kwargs)
-        unexpected = setdiff(keys(kwargs), union(keys(sys_kwargs), keys(case_kwargs)))
-        error("These keyword arguments are not supported: $unexpected")
-    end
-
-    duplicates = intersect(keys(sys_kwargs), keys(case_kwargs))
-    if !isempty(duplicates)
-        error("System kwargs and case kwargs have overlapping keys: $duplicates")
-    end
+    (sys_kwargs, case_kwargs) = _split_build_kwargs(sys_descriptor; kwargs...)
 
     return _build_system(
         name,

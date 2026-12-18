@@ -36,7 +36,7 @@ Filter = t -> !(t in [SystemCategory])
 
 ```@autodocs
 Modules = [PowerSystemCaseBuilder]
-Pages   = ["build_system.jl"]
+Pages   = ["build_system.jl", "outputs_artifact.jl"]
 Public = true
 Private = false
 ```
