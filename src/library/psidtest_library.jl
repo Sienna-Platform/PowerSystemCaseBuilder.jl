@@ -810,8 +810,8 @@ function build_psid_test_pvs(; raw_data, kwargs...)
     function pvs_simple(source)
         return PeriodicVariableSource(;
             name = PSY.get_name(source),
-            R_th = PSY.get_R_th(source),
-            X_th = PSY.get_X_th(source),
+            R_th = PSY.get_R_th(source, u"CU"),
+            X_th = PSY.get_X_th(source, u"CU"),
             internal_voltage_bias = 1.0,
             internal_voltage_frequencies = [2 * pi],
             internal_voltage_coefficients = [(1.0, 0.0)],
