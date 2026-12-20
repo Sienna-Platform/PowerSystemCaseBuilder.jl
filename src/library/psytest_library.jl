@@ -45,7 +45,7 @@ function build_tamu_ACTIVSg2000_sys(; raw_data, kwargs...)
     end
 
     loads = DataFrames.DataFrame(
-        CSV.File(load_file; skipto = 3, header = fixed_cols);
+        CSV.File(load_file; skipto = 3, header = fixed_cols, on_error = :error);
         copycols = false,
     )
 

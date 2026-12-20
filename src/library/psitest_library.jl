@@ -2818,7 +2818,8 @@ function build_c_sys5_events(; add_forecasts, raw_data, sys_kwargs...)
                 "PV",
                 "da_solar.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             1:48,
             :SolarBusC,
@@ -2833,7 +2834,8 @@ function build_c_sys5_events(; add_forecasts, raw_data, sys_kwargs...)
                 "WIND",
                 "da_wind.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             1:48,
             :WindBusA,
@@ -2956,7 +2958,8 @@ function build_c_sys5_events_rt(; add_forecasts, raw_data, sys_kwargs...)
                 "PV",
                 "rt_solar.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             1:576,
             :SolarBusC,
@@ -2971,7 +2974,8 @@ function build_c_sys5_events_rt(; add_forecasts, raw_data, sys_kwargs...)
                 "WIND",
                 "rt_wind.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             1:576,
             :WindBusA,
@@ -7713,7 +7717,8 @@ function build_two_area_pjm_DA(; add_forecasts, add_reserves, raw_data, sys_kwar
                 "PV",
                 "da_solar.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             :,
             :SolarBusC,
@@ -7728,7 +7733,8 @@ function build_two_area_pjm_DA(; add_forecasts, add_reserves, raw_data, sys_kwar
                 "WIND",
                 "da_wind.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             :,
             :WindBusA,

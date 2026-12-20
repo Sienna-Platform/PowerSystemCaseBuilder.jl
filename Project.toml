@@ -39,7 +39,7 @@ PowerSystems = {url = "https://github.com/Sienna-Platform/PowerSystems.jl.git", 
 PowerTableDataParser = {url = "https://github.com/NLR-Sienna/PowerTableDataParser.jl.git", rev = "psy6"}
 
 [compat]
-CSV = "~0.10"
+CSV = "1"
 DataFrames = "1"
 DataStructures = "^0.18, ^0.19"
 Dates = "1"

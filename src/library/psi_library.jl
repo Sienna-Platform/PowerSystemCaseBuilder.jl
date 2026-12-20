@@ -63,7 +63,8 @@ function build_c_sys5_pjm(; add_forecasts, raw_data, sys_kwargs...)
                 "PV",
                 "da_solar.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             :,
             :SolarBusC,
@@ -78,7 +79,8 @@ function build_c_sys5_pjm(; add_forecasts, raw_data, sys_kwargs...)
                 "WIND",
                 "da_wind.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             :,
             :WindBusA,
@@ -183,7 +185,8 @@ function build_c_sys5_pjm_rt(; add_forecasts, raw_data, sys_kwargs...)
                 "PV",
                 "rt_solar.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             :,
             :SolarBusC,
@@ -198,7 +201,8 @@ function build_c_sys5_pjm_rt(; add_forecasts, raw_data, sys_kwargs...)
                 "WIND",
                 "rt_wind.csv",
             ),
-            DataFrame,
+            DataFrame;
+            on_error = :error,
         )[
             :,
             :WindBusA,
@@ -2103,10 +2107,10 @@ function build_118_bus_DA(; kwargs...)
     )
     solar_DA_TS = []
     gendata_path = joinpath(DATA_DIR, "118-Bus", "Generators.csv")
-    gendata = CSV.read(gendata_path, DataFrame)
+    gendata = CSV.read(gendata_path, DataFrame; on_error = :error)
     for i in 1:75
         solardf_path = joinpath(DATA_DIR, "118-Bus/Solar/DA", "Solar$(i)DA.csv")
-        solardf = CSV.read(solardf_path, DataFrame)
+        solardf = CSV.read(solardf_path, DataFrame; on_error = :error)
         # The CSV is the plant's output in MW.
         solar_array = TimeArray(timestamps, solardf[:, 2])
         local solar_TS = SingleTimeSeries(;
@@ -2119,7 +2123,7 @@ function build_118_bus_DA(; kwargs...)
     wind_DA_TS = []
     for i in 1:17
         winddf_path = joinpath(DATA_DIR, "118-Bus/Wind/DA", "Wind$(i)DA.csv")
-        winddf = CSV.read(winddf_path, DataFrame)
+        winddf = CSV.read(winddf_path, DataFrame; on_error = :error)
         # The CSV is the plant's output in MW.
         local wind_array = TimeArray(timestamps, winddf[:, 2])
         local wind_TS = SingleTimeSeries(;
@@ -2132,7 +2136,7 @@ function build_118_bus_DA(; kwargs...)
     load_TS = []
     for i in 1:3
         loaddf_path = joinpath(DATA_DIR, "118-Bus/Load/DA", "LoadR$(i)DA.csv")
-        loaddf = CSV.read(loaddf_path, DataFrame)
+        loaddf = CSV.read(loaddf_path, DataFrame; on_error = :error)
         local load_array = TimeArray(timestamps, (loaddf[:, 2] ./ maximum(loaddf[:, 2])))
         local load_time_series = SingleTimeSeries(;
             name = "max_active_power",
@@ -2200,10 +2204,10 @@ function build_118_bus_RT(; kwargs...)
 
     solar_RT_TS = []
     gendata_path = joinpath(DATA_DIR, "118-Bus", "Generators.csv")
-    gendata = CSV.read(gendata_path, DataFrame)
+    gendata = CSV.read(gendata_path, DataFrame; on_error = :error)
     for i in 1:75
         solardf_path = joinpath(DATA_DIR, "118-Bus/Solar/RT", "Solar$(i)RT.csv")
-        solardf = CSV.read(solardf_path, DataFrame)
+        solardf = CSV.read(solardf_path, DataFrame; on_error = :error)
         # The CSV is the plant's output in MW.
         solar_array = TimeArray(timestamps, solardf[:, 2])
         local solar_TS = SingleTimeSeries(;
@@ -2216,7 +2220,7 @@ function build_118_bus_RT(; kwargs...)
     wind_RT_TS = []
     for i in 1:17
         winddf_path = joinpath(DATA_DIR, "118-Bus/Wind/RT", "Wind$(i)RT.csv")
-        winddf = CSV.read(winddf_path, DataFrame)
+        winddf = CSV.read(winddf_path, DataFrame; on_error = :error)
         # The CSV is the plant's output in MW.
         local wind_array = TimeArray(timestamps, winddf[:, 2])
         local wind_TS = SingleTimeSeries(;
@@ -2229,7 +2233,7 @@ function build_118_bus_RT(; kwargs...)
     load_TS = []
     for i in 1:3
         loaddf_path = joinpath(DATA_DIR, "118-Bus/Load/RT", "LoadR$(i)RT.csv")
-        loaddf = CSV.read(loaddf_path, DataFrame)
+        loaddf = CSV.read(loaddf_path, DataFrame; on_error = :error)
         local load_array = TimeArray(timestamps, (loaddf[:, 2] ./ maximum(loaddf[:, 2])))
         local load_time_series = SingleTimeSeries(;
             name = "max_active_power",

@@ -73,7 +73,7 @@ function build_rts_gmlc_da_with_static_outage_data(; raw_data, kwargs...)
     sys = build_RTS_GMLC_DA_sys(; raw_data, kwargs...)
     RTS_SRC_DIR = joinpath(raw_data, "RTS_Data", "SourceData")
 
-    gen_for_data = CSV.read(joinpath(RTS_SRC_DIR, "gen.csv"), DataFrame)
+    gen_for_data = CSV.read(joinpath(RTS_SRC_DIR, "gen.csv"), DataFrame; on_error = :error)
     add_static_outage_data!(sys, gen_for_data)
 
     return sys
@@ -84,7 +84,8 @@ function build_rts_gmlc_da_with_timeseries_outage_data(; raw_data, kwargs...)
 
     rts_outage_ts_data = CSV.read(
         joinpath(DATA_DIR, "spi_data", "RTS_GMLC", "RTS_Test_Outage_Time_Series_Data.csv"),
-        DataFrame,
+        DataFrame;
+        on_error = :error,
     )
     add_timeseries_outage_data!(sys, rts_outage_ts_data)
 
@@ -95,7 +96,7 @@ function build_rts_gmlc_rt_with_static_outage_data(; raw_data, kwargs...)
     sys = build_RTS_GMLC_RT_sys(; raw_data, kwargs...)
     RTS_SRC_DIR = joinpath(raw_data, "RTS_Data", "SourceData")
 
-    gen_for_data = CSV.read(joinpath(RTS_SRC_DIR, "gen.csv"), DataFrame)
+    gen_for_data = CSV.read(joinpath(RTS_SRC_DIR, "gen.csv"), DataFrame; on_error = :error)
     add_static_outage_data!(sys, gen_for_data)
 
     return sys
@@ -106,7 +107,8 @@ function build_rts_gmlc_rt_with_timeseries_outage_data(; raw_data, kwargs...)
 
     rts_outage_ts_data = CSV.read(
         joinpath(DATA_DIR, "spi_data", "RTS_GMLC", "RTS_Test_Outage_Time_Series_Data.csv"),
-        DataFrame,
+        DataFrame;
+        on_error = :error,
     )
     add_timeseries_outage_data!(sys, rts_outage_ts_data)
 
