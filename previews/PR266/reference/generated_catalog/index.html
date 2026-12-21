@@ -25,21 +25,18 @@
 │ matpower_case7_tplgy_sys     │ Matpower Test system              │
 │ matpower_cats                │ Matpower California test system   │
 │ matpower_frankenstein_00_sys │ Matpower Frankenstein Test system │
-└──────────────────────────────┴───────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSIDSystems"><code>PSIDSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌───────────────────────────────────────┬──────────────────────────────────────────────────────────┐
-│<span class="sgr1"> Name                                  </span>│<span class="sgr1"> Descriptor                                               </span>│
-├───────────────────────────────────────┼──────────────────────────────────────────────────────────┤
-│ 14 Bus Base Case                      │ 14 Bus Dynamic Test System Case                          │
-│ 2 Bus Load Tutorial                   │ 2 Bus Base System for load tutorials                     │
-│ 2 Bus Load Tutorial Droop             │ 2 Bus Base System for load tutorials with Droop Inverter │
-│ 2 Bus Load Tutorial GENROU            │ 2 Bus Base System for load tutorials with GENROU         │
-│ 3 Bus Inverter Base                   │ 3 Bus Base System for tutorials                          │
-│ OMIB System                           │ OMIB case with 2 state machine for examples              │
-│ Three Bus Dynamic data Example System │ Three Bus case for examples                              │
-│ WECC 240 Bus                          │ WECC 240 Bus case dynamic data with some modifications   │
-│ WECC 9 Bus                            │ WECC 9 Bus System with dynamic gens from Sauer and Pai   │
-│ psid_11bus_andes                      │ PSID 11-bus Kundur System compared against Andes         │
-│ psid_4bus_multigen                    │ PSID Multiple Generators in Single-Bus Test Case         │
-└───────────────────────────────────────┴──────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSIDTestSystems"><code>PSIDTestSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌──────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────┐
+└──────────────────────────────┴───────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSIDSystems"><code>PSIDSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌────────────────────────────┬──────────────────────────────────────────────────────────┐
+│<span class="sgr1"> Name                       </span>│<span class="sgr1"> Descriptor                                               </span>│
+├────────────────────────────┼──────────────────────────────────────────────────────────┤
+│ 14 Bus Base Case           │ 14 Bus Dynamic Test System Case                          │
+│ 2 Bus Load Tutorial        │ 2 Bus Base System for load tutorials                     │
+│ 2 Bus Load Tutorial Droop  │ 2 Bus Base System for load tutorials with Droop Inverter │
+│ 2 Bus Load Tutorial GENROU │ 2 Bus Base System for load tutorials with GENROU         │
+│ 3 Bus Inverter Base        │ 3 Bus Base System for tutorials                          │
+│ WECC 9 Bus                 │ WECC 9 Bus System with dynamic gens from Sauer and Pai   │
+│ psid_11bus_andes           │ PSID 11-bus Kundur System compared against Andes         │
+│ psid_4bus_multigen         │ PSID Multiple Generators in Single-Bus Test Case         │
+└────────────────────────────┴──────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSIDTestSystems"><code>PSIDTestSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌──────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────┐
 │<span class="sgr1"> Name                                     </span>│<span class="sgr1"> Descriptor                                                                           </span>│
 ├──────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────┤
 │ psid_psse_test_avr                       │ PSID AVR Test Cases for PSSE Validation                                              │
@@ -53,7 +50,6 @@
 │ psid_test_5th_indmotor                   │ PSID System with 5th-order Induction Motor Test Case                                 │
 │ psid_test_droop_inverter                 │ PSID Two Bus Droop GFM Inverter Test Case                                            │
 │ psid_test_gfoll_inverter                 │ PSID Two Bus Grid Following Inverter Test Case                                       │
-│ psid_test_ieee_9bus                      │ PSID IEEE 9-bus system with Anderson-Fouad Machine Test Case                         │
 │ psid_test_indmotor                       │ PSID System without Induction Motor Test Case                                        │
 │ psid_test_omib                           │ PSID OMIB Test Case                                                                  │
 │ psid_test_pvs                            │ PSID OMIB with Periodic Variable Source Test Case                                    │
@@ -74,6 +70,8 @@
 └──────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSISystems"><code>PSISystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌─────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │<span class="sgr1"> Name                                </span>│<span class="sgr1"> Descriptor                                                                                                                            </span>│
 ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 118_bus_DA                          │ 118_bus_DA                                                                                                                            │
+│ 118_bus_RT                          │ 118_bus_RT                                                                                                                            │
 │ 2Area 5 Bus System                  │ PSI test system with two areas connected with an HVDC Line                                                                            │
 │ 5_bus_hydro_ed_sys                  │ 5-Bus hydro economic dispatch data                                                                                                    │
 │ 5_bus_hydro_ed_sys_with_targets     │ 5-Bus hydro economic dispatch data with energy targets                                                                                │
@@ -102,85 +100,93 @@
 │ modified_RTS_GMLC_realization_sys   │ Modified RTS-GMLC Full system for real-time simulations\n            with modifications to reserve definitions to improve feasibility │
 │ sys10_pjm_ac_dc                     │ 10-bus system (duplicate 5-bus PJM) with 4-DC bus system                                                                              │
 │ two_area_pjm_DA                     │ 2 Area 5-Bus system                                                                                                                   │
-└─────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSITestSystems"><code>PSITestSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│<span class="sgr1"> Name                               </span>│<span class="sgr1"> Descriptor                                                                                                        </span>│
-├────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ batt_test_case_b_sys               │ test system for Storage Energy Target formulation(case-b)                                                         │
-│ batt_test_case_c_sys               │ test system for Storage Energy Target formulation(case-c)                                                         │
-│ batt_test_case_d_sys               │ test system for Storage Energy Target formulation(case-d)                                                         │
-│ batt_test_case_e_sys               │ test system for Storage Energy Target formulation(case-e)                                                         │
-│ batt_test_case_f_sys               │ test system for Storage Energy Target formulation(case-f)                                                         │
-│ c_duration_test                    │ 1 Bus for duration testing                                                                                        │
-│ c_fixed_market_bid_cost            │ 1 bus system with a Fixed MarketBidCost Model                                                                     │
-│ c_linear_cost_test                 │ 1 Bus linear cost for testing                                                                                     │
-│ c_linear_fuel_test                 │ 1 Bus linear fuel curve testing                                                                                   │
-│ c_linear_fuel_test_ts              │ 1 Bus linear fuel curve testing                                                                                   │
-│ c_market_bid_cost                  │ 1 bus system with MarketBidCost Model                                                                             │
-│ c_non_convex_io_pwl_cost_test      │ 1 Bus PWL sos testing                                                                                             │
-│ c_pwl_average_cost_test            │ 1 bus CostCurve{PiecewiseAverageCurve} testing                                                                    │
-│ c_pwl_average_fuel_test            │ 1 bus FuelCurve{PiecewiseAverageCurve} testing                                                                    │
-│ c_pwl_incremental_cost_test        │ 1 Bus PWL incremental cost curve testing                                                                          │
-│ c_pwl_incremental_fuel_test        │ 1 Bus PWL incremental (marginal) fuel curve testing                                                               │
-│ c_pwl_incremental_fuel_test_ts     │ 1 Bus PWL incremental (marginal) fuel curve testing                                                               │
-│ c_pwl_io_cost_test                 │ 1 Bus PWL I/O cost curve testing                                                                                  │
-│ c_pwl_io_fuel_test                 │ 1 Bus PWL I/O fuel curve testing                                                                                  │
-│ c_pwl_io_fuel_test_ts              │ 1 Bus PWL I/O fuel curve testing                                                                                  │
-│ c_quadratic_cost_test              │ 1 Bus quadratic cost for testing                                                                                  │
-│ c_quadratic_fuel_test              │ 1 Bus quadratic fuel curve testing                                                                                │
-│ c_quadratic_fuel_test_ts           │ 1 Bus quadratic fuel curve testing                                                                                │
-│ c_ramp_test                        │ 1-bus for ramp testing                                                                                            │
-│ c_sys14                            │ 14-bus system                                                                                                     │
-│ c_sys14_dc                         │ 14-bus system with DC line                                                                                        │
-│ c_sys14_hvdc_lcc                   │ 14-bus system with a TwoTerminalLCCLine replacing the bus 2-3 AC line                                             │
-│ c_sys14_hvdc_vsc                   │ 14-bus system with a TwoTerminalVSCLine replacing the bus 2-3 AC line                                             │
-│ c_sys5                             │ 5-Bus system                                                                                                      │
-│ c_sys5_all_components              │ 5-Bus system with 5-Bus system with Renewable Energy, Hydro Energy Reservoir, and both StandardLoad and PowerLoad │
-│ c_sys5_bat                         │ 5-Bus system with Storage Device                                                                                  │
-│ c_sys5_bat_ems                     │ 5-Bus system with Storage Device with EMS                                                                         │
-│ c_sys5_dc                          │ Systems with HVDC data in the branches                                                                            │
-│ c_sys5_ed                          │ 5-Bus System for Economic Dispatch Simulations                                                                    │
-│ c_sys5_events                      │ 5-Bus system for testing events                                                                                   │
-│ c_sys5_events_rt                   │ 5-Bus system for testing events with real time data                                                               │
-│ c_sys5_hy                          │ 5-Bus system with HydroDispatch                                                                                   │
-│ c_sys5_hy_cascading_turbine_energy │ 5-Bus system with Cascading HydroTurbines with Energy Reservoirs                                                  │
-│ c_sys5_hy_cascading_turbine_head   │ 5-Bus system with HydroTurbine with Reservoir using Head (in meters) data                                         │
-│ c_sys5_hy_ed                       │ 5-Bus system with Hydro-Power for Economic Dispatch Simulations                                                   │
-│ c_sys5_hy_ems_ed                   │ 5-Bus system with Hydro-Power for Economic Dispatch Simulations                                                   │
-│ c_sys5_hy_ems_uc                   │ 5-Bus system with Hydro-Power for Unit Commitment Simulations                                                     │
-│ c_sys5_hy_turbine_energy           │ 5-Bus system with HydroTurbine with Energy Reservoir                                                              │
-│ c_sys5_hy_turbine_head             │ 5-Bus system with HydroTurbine with Reservoir using Head (in meters) data                                         │
-│ c_sys5_hy_uc                       │ 5-Bus system with Hydro-Power for Unit Commitment Simulations                                                     │
-│ c_sys5_hybrid                      │ 5-Bus system with Hybrid devices                                                                                  │
-│ c_sys5_hybrid_ed                   │ 5-Bus system with Hybrid devices and thermal devices for ED.                                                      │
-│ c_sys5_hybrid_uc                   │ 5-Bus system with Hybrid devices and thermal UC devices                                                           │
-│ c_sys5_hyd                         │ 5-Bus system with Hydro Energy Reservoir                                                                          │
-│ c_sys5_hyd_ems                     │ 5-Bus system with Hydro Energy Reservoir                                                                          │
-│ c_sys5_hydro_pump_energy           │ 5-Bus system with hydro pump storage                                                                              │
-│ c_sys5_il                          │ System with Interruptible Load                                                                                    │
-│ c_sys5_ml                          │ Test System with Monitored Line                                                                                   │
-│ c_sys5_pglib                       │ 5-Bus with ThermalMultiStart                                                                                      │
-│ c_sys5_pglib_sim                   │ 5-Bus with ThermalMultiStart for simulation                                                                       │
-│ c_sys5_phes_ed                     │ 5-Bus system with Hydro Pumped Energy Storage for Economic Dispatch Simulations                                   │
-│ c_sys5_pwl_ed                      │ 5-Bus with pwl cost function                                                                                      │
-│ c_sys5_pwl_ed_nonconvex            │ 5-Bus with SOS cost function for Economic Dispatch Simulations                                                    │
-│ c_sys5_pwl_uc                      │ 5-Bus with SOS cost function for Unit Commitment Simulations                                                      │
-│ c_sys5_radial                      │ 5-Bus with a radial branches                                                                                      │
-│ c_sys5_re                          │ 5-Bus system with Renewable Energy                                                                                │
-│ c_sys5_re_fuel_cost                │ 5-Bus system with Renewable Energy and Fuel Cost TimeSeries                                                       │
-│ c_sys5_re_only                     │ 5-Bus system with only Renewable Energy                                                                           │
-│ c_sys5_uc                          │ 5-Bus system for Unit Commitment Simulations                                                                      │
-│ c_sys5_uc_non_spin                 │ 5-Bus system for Unit Commitment with Non-Spinning Reserve Simulations                                            │
-│ c_sys5_uc_re                       │ 5-Bus system for Unit Commitment Simulations with Renewable Units                                                 │
-│ case10_radial_series_reductions    │ Test system for radial and series reductions                                                                      │
-│ case11_network_reductions          │ Test system for building simulations with network reductions                                                      │
-│ hydro_test_case_b_sys              │ test system for HydroGen Energy Target formulation(case-b)                                                        │
-│ hydro_test_case_c_sys              │ test system for HydroGen Energy Target formulation(case-c)                                                        │
-│ hydro_test_case_d_sys              │ test system for HydroGen Energy Target formulation(case-d)                                                        │
-│ hydro_test_case_e_sys              │ test system for HydroGen Energy Target formulation(case-e)                                                        │
-│ hydro_test_case_f_sys              │ test system for HydroGen  Energy Target formulation(case-f)                                                       │
-│ test_RTS_GMLC_sys                  │ RTS-GMLC test system with day-ahead forecast                                                                      │
-│ test_RTS_GMLC_sys_with_hybrid      │ RTS-GMLC test system with day-ahead forecast and HybridSystem                                                     │
-└────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSSEParsingTestSystems"><code>PSSEParsingTestSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌────────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ two_area_pjm_DA_off_area_load       │ 2 Area 5-Bus system with a StandardLoad in Area2 that Area1 owns                                                                      │
+└─────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSITestSystems"><code>PSITestSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│<span class="sgr1"> Name                               </span>│<span class="sgr1"> Descriptor                                                                                                            </span>│
+├────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ batt_test_case_b_sys               │ test system for Storage Energy Target formulation(case-b)                                                             │
+│ batt_test_case_c_sys               │ test system for Storage Energy Target formulation(case-c)                                                             │
+│ batt_test_case_d_sys               │ test system for Storage Energy Target formulation(case-d)                                                             │
+│ batt_test_case_e_sys               │ test system for Storage Energy Target formulation(case-e)                                                             │
+│ batt_test_case_f_sys               │ test system for Storage Energy Target formulation(case-f)                                                             │
+│ c_duration_test                    │ 1 Bus for duration testing                                                                                            │
+│ c_fixed_market_bid_cost            │ 1 bus system with a Fixed MarketBidCost Model                                                                         │
+│ c_linear_cost_test                 │ 1 Bus linear cost for testing                                                                                         │
+│ c_linear_fuel_test                 │ 1 Bus linear fuel curve testing                                                                                       │
+│ c_linear_fuel_test_ts              │ 1 Bus linear fuel curve testing                                                                                       │
+│ c_market_bid_cost                  │ 1 bus system with MarketBidCost Model                                                                                 │
+│ c_non_convex_io_pwl_cost_test      │ 1 Bus PWL sos testing                                                                                                 │
+│ c_pwl_average_cost_test            │ 1 bus CostCurve{PiecewiseAverageCurve} testing                                                                        │
+│ c_pwl_average_fuel_test            │ 1 bus EnergyInputCurve{PiecewiseAverageCurve} testing                                                                 │
+│ c_pwl_incremental_cost_test        │ 1 Bus PWL incremental cost curve testing                                                                              │
+│ c_pwl_incremental_fuel_test        │ 1 Bus PWL incremental (marginal) fuel curve testing                                                                   │
+│ c_pwl_incremental_fuel_test_ts     │ 1 Bus PWL incremental (marginal) fuel curve testing                                                                   │
+│ c_pwl_io_cost_test                 │ 1 Bus PWL I/O cost curve testing                                                                                      │
+│ c_pwl_io_fuel_test                 │ 1 Bus PWL I/O fuel curve testing                                                                                      │
+│ c_pwl_io_fuel_test_ts              │ 1 Bus PWL I/O fuel curve testing                                                                                      │
+│ c_quadratic_cost_test              │ 1 Bus quadratic cost for testing                                                                                      │
+│ c_quadratic_fuel_test              │ 1 Bus quadratic fuel curve testing                                                                                    │
+│ c_quadratic_fuel_test_ts           │ 1 Bus quadratic fuel curve testing                                                                                    │
+│ c_ramp_test                        │ 1-bus for ramp testing                                                                                                │
+│ c_sys14                            │ 14-bus system                                                                                                         │
+│ c_sys14_dc                         │ 14-bus system with DC line                                                                                            │
+│ c_sys14_hvdc_lcc                   │ 14-bus system with a TwoTerminalLCCLine replacing the bus 2-3 AC line                                                 │
+│ c_sys14_hvdc_vsc                   │ 14-bus system with a TwoTerminalVSCLine replacing the bus 2-3 AC line                                                 │
+│ c_sys5                             │ 5-Bus system                                                                                                          │
+│ c_sys5_all_components              │ 5-Bus system with 5-Bus system with Renewable Energy, Hydro Energy Reservoir, and both StandardLoad and PowerLoad     │
+│ c_sys5_bat                         │ 5-Bus system with Storage Device                                                                                      │
+│ c_sys5_bat_ems                     │ 5-Bus system with Storage Device with EMS                                                                             │
+│ c_sys5_dc                          │ Systems with HVDC data in the branches                                                                                │
+│ c_sys5_ed                          │ 5-Bus System for Economic Dispatch Simulations                                                                        │
+│ c_sys5_events                      │ 5-Bus system for testing events                                                                                       │
+│ c_sys5_events_rt                   │ 5-Bus system for testing events with real time data                                                                   │
+│ c_sys5_hy                          │ 5-Bus system with HydroDispatch                                                                                       │
+│ c_sys5_hy_cascading_turbine_energy │ 5-Bus system with Cascading HydroTurbines with Energy Reservoirs                                                      │
+│ c_sys5_hy_cascading_turbine_head   │ 5-Bus system with HydroTurbine with Reservoir using Head (in meters) data                                             │
+│ c_sys5_hy_ed                       │ 5-Bus system with Hydro-Power for Economic Dispatch Simulations                                                       │
+│ c_sys5_hy_ems_ed                   │ 5-Bus system with Hydro-Power for Economic Dispatch Simulations                                                       │
+│ c_sys5_hy_ems_uc                   │ 5-Bus system with Hydro-Power for Unit Commitment Simulations                                                         │
+│ c_sys5_hy_pump_only_energy         │ 5-Bus system with an Energy Reservoir that feeds only a HydroPumpTurbine, plus a tail Energy Reservoir                │
+│ c_sys5_hy_pump_turbine_energy      │ 5-Bus system with a HydroTurbine and a HydroPumpTurbine sharing an Energy Reservoir, plus a tail Energy Reservoir     │
+│ c_sys5_hy_small_reserves           │ 5-Bus system with HydroDispatch whose reserve requirements are 1 MW                                                   │
+│ c_sys5_hy_turbine_energy           │ 5-Bus system with HydroTurbine with Energy Reservoir                                                                  │
+│ c_sys5_hy_turbine_head             │ 5-Bus system with HydroTurbine with Reservoir using Head (in meters) data                                             │
+│ c_sys5_hy_uc                       │ 5-Bus system with Hydro-Power for Unit Commitment Simulations                                                         │
+│ c_sys5_hybrid                      │ 5-Bus system with hybrid power plants                                                                                 │
+│ c_sys5_hybrid_ed                   │ 5-Bus system with a hybrid power plant and thermal devices for ED.                                                    │
+│ c_sys5_hybrid_uc                   │ 5-Bus system with a hybrid power plant and thermal UC devices                                                         │
+│ c_sys5_hyd                         │ 5-Bus system with Hydro Energy Reservoir                                                                              │
+│ c_sys5_hyd_ems                     │ 5-Bus system with Hydro Energy Reservoir                                                                              │
+│ c_sys5_hydro_pump_energy           │ 5-Bus system with hydro pump storage                                                                                  │
+│ c_sys5_il                          │ System with Interruptible Load                                                                                        │
+│ c_sys5_ml                          │ Test System with Monitored Line                                                                                       │
+│ c_sys5_pglib                       │ 5-Bus with ThermalMultiStart                                                                                          │
+│ c_sys5_pglib_sim                   │ 5-Bus with ThermalMultiStart for simulation                                                                           │
+│ c_sys5_phes_ed                     │ 5-Bus system with Hydro Pumped Energy Storage for Economic Dispatch Simulations                                       │
+│ c_sys5_pwl_ed                      │ 5-Bus with pwl cost function                                                                                          │
+│ c_sys5_pwl_ed_nonconvex            │ 5-Bus with SOS cost function for Economic Dispatch Simulations                                                        │
+│ c_sys5_pwl_uc                      │ 5-Bus with SOS cost function for Unit Commitment Simulations                                                          │
+│ c_sys5_radial                      │ 5-Bus with a radial branches                                                                                          │
+│ c_sys5_re                          │ 5-Bus system with Renewable Energy                                                                                    │
+│ c_sys5_re_fuel_cost                │ 5-Bus system with Renewable Energy and Fuel Cost TimeSeries                                                           │
+│ c_sys5_re_only                     │ 5-Bus system with only Renewable Energy                                                                               │
+│ c_sys5_uc                          │ 5-Bus system for Unit Commitment Simulations                                                                          │
+│ c_sys5_uc_non_spin                 │ 5-Bus system for Unit Commitment with Non-Spinning Reserve Simulations                                                │
+│ c_sys5_uc_parallel_line            │ 5-Bus Unit Commitment system with a second circuit parallel to line 1                                                 │
+│ c_sys5_uc_phase_shifter            │ 5-Bus Unit Commitment system with its last line (by name) replaced by one phase-shifting transformer &quot;T&quot;              │
+│ c_sys5_uc_pocket                   │ 5-Bus Unit Commitment system with a two-bus pocket of buses 6 and 7 joined by a transformer and tied by lines A and E │
+│ c_sys5_uc_re                       │ 5-Bus system for Unit Commitment Simulations with Renewable Units                                                     │
+│ c_sys5_uc_switch                   │ 5-Bus Unit Commitment system with an open breaker &quot;tie&quot; parallel to line 1                                            │
+│ case10_radial_series_reductions    │ Test system for radial and series reductions                                                                          │
+│ case11_network_reductions          │ Test system for building simulations with network reductions                                                          │
+│ hydro_test_case_b_sys              │ test system for HydroGen Energy Target formulation(case-b)                                                            │
+│ hydro_test_case_c_sys              │ test system for HydroGen Energy Target formulation(case-c)                                                            │
+│ hydro_test_case_d_sys              │ test system for HydroGen Energy Target formulation(case-d)                                                            │
+│ hydro_test_case_e_sys              │ test system for HydroGen Energy Target formulation(case-e)                                                            │
+│ hydro_test_case_f_sys              │ test system for HydroGen  Energy Target formulation(case-f)                                                           │
+│ test_RTS_GMLC_sys                  │ RTS-GMLC test system with day-ahead forecast                                                                          │
+│ test_RTS_GMLC_sys_with_hybrid      │ RTS-GMLC test system with day-ahead forecast and a HybridPowerPlant                                                   │
+└────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSSEParsingTestSystems"><code>PSSEParsingTestSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌────────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │<span class="sgr1"> Name                                       </span>│<span class="sgr1"> Descriptor                                                                                                                                           </span>│
 ├────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Base_Eastern_Interconnect_515GW            │ Synthetic Eastern Interconnection system with 515 GW of generation                                                                                   │
@@ -192,12 +198,9 @@
 │ psse_4_zero_impedance_3wt_test_system      │ PSSE zero impedance 3-winding transformer test system                                                                                                │
 │ psse_ACTIVSg2000_sys                       │ PSSE ACTIVSg2000 Test system                                                                                                                         │
 │ psse_RTS_GMLC_sys                          │ PSSE .raw RTS-GMLC system                                                                                                                            │
-│ psse_controlled_tap_v33_test_system        │ PSSE v33 system with a voltage-controlling TapTransformer (exercises tap_limits, number_of_tap_positions, regulated_bus_number, voltage_setpoint)    │
-│ psse_controlled_tap_v35_test_system        │ PSSE v35 system with a voltage-controlling TapTransformer (exercises tap_limits, number_of_tap_positions, regulated_bus_number, voltage_setpoint)    │
 │ psse_modified_14bus_nominal_icd            │ Modified 14-bus PSS/E system with 2W and 3W transformers carrying impedance correction tables at nominal tap settings (all correction factors = 1.0) │
 │ psse_modified_14bus_off_nominal_icd        │ Modified 14-bus PSS/E system with transformer tap/angle settings off-nominal, activating impedance correction tables with correction factors ≠ 1.0   │
 │ psse_ybus_14_test_system                   │ PSSE ybus test system                                                                                                                                │
-│ pti_area_slack_variants_sys                │ PSSE v33 case with area interchange slack-bus variants (valid, none, and nonexistent)                                                                │
 │ pti_case10_voltage_winding_correction_sys  │ PSSE case10 winding voltage correction test system                                                                                                   │
 │ pti_case11_with_synchronous_condensers_sys │ PSSE Case 11 with Synch. Condensers                                                                                                                  │
 │ pti_case14_sys                             │ PSSE 14-bus Test system                                                                                                                              │
@@ -212,7 +215,6 @@
 │ pti_case73_sys                             │ PSSE 73-bus Test system                                                                                                                              │
 │ pti_case7_tplgy_sys                        │ PSSE 7-bus Test system                                                                                                                               │
 │ pti_case8_voltage_winding_correction_sys   │ PSSE case8 winding voltage correction test system                                                                                                    │
-│ pti_facts_shunt_sys                        │ PSSE 3-bus system with a FACTS shunt (FACTS/VSC record) for parser tests                                                                             │
 │ pti_frankenstein_00_2_sys                  │ PSSE frankenstein Test system                                                                                                                        │
 │ pti_frankenstein_00_sys                    │ PSSE frankenstein Test system                                                                                                                        │
 │ pti_frankenstein_20_sys                    │ PSSE frankenstein Test system                                                                                                                        │
@@ -225,12 +227,6 @@
 │ pti_three_winding_test_sys                 │ PSSE Test system                                                                                                                                     │
 │ pti_two_terminal_hvdc_test_sys             │ PSSE Test system                                                                                                                                     │
 │ pti_two_winding_mag_test_sys               │ PSSE Test system                                                                                                                                     │
-│ pti_v35_dgen_sys                           │ PSSE v35 case with load distributed generation (DGENP/DGENQ/DGENF) for netting tests                                                                 │
-│ pti_v35_node_breaker_split_sys             │ PSSE v35 case with a node-breaker substation split by an open switch                                                                                 │
-│ pti_v35_node_voltage_inherit_sys           │ PSSE v35 case whose substation nodes store no voltage and inherit it from the bus                                                                    │
-│ pti_v35_substation_records_sys             │ PSSE v35 case with substation records carrying names, coordinates, and ground resistance                                                             │
-│ pti_v35_substation_sys                     │ PSSE v35 case with a populated node-breaker SUBSTATION section                                                                                       │
-│ pti_v35_two_terminal_dc_sys                │ PSSE v35 case with a two-terminal DC line for per-unit conversion tests                                                                              │
 │ pti_vsc_hvdc_test_sys                      │ PSSE Test system                                                                                                                                     │
 └────────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre><p><a href="../public/#PowerSystemCaseBuilder.PSYTestSystems"><code>PSYTestSystems</code></a></p><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌─────────────────────────────────┬─────────────────────────────────────────────────────────────────┐
 │<span class="sgr1"> Name                            </span>│<span class="sgr1"> Descriptor                                                      </span>│
@@ -251,4 +247,4 @@
 │ RTS_GMLC_5min with TimeSeries Outage Data   │ 5 minute RTS_GMLC System with GeometricDistributionForcedOutage SupplementalAttribute and Outage Probability TimeSeries │
 │ RTS_GMLC_Hourly with Static Outage Data     │ Hourly RTS_GMLC System with Static GeometricDistributionForcedOutage SupplementalAttribute                              │
 │ RTS_GMLC_Hourly with TimeSeries Outage Data │ Hourly RTS_GMLC System with GeometricDistributionForcedOutage SupplementalAttribute and Outage Probability TimeSeries   │
-└─────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../public/">« Public API</a><a class="docs-footer-nextpage" href="../developer_guidelines/">Developer Guidelines »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 21 December 2026 17:56">Monday 21 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+└─────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../public/">« Public API</a><a class="docs-footer-nextpage" href="../developer_guidelines/">Developer Guidelines »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 21 December 2026 18:17">Monday 21 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

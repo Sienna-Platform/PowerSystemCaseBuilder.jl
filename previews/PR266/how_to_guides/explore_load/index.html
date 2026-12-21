@@ -9,6 +9,8 @@ PSYTestSystems
 SPISystems</code></pre><p>Choose a category, or explore the <a href="../../reference/public/#PowerSystemCaseBuilder.SystemCategory"><code>SystemCategory</code></a> documentation to learn about each category.</p><p>Use <a href="../../reference/public/#PowerSystemCaseBuilder.show_systems-Tuple{Type{&lt;:SystemCategory}}"><code>show_systems</code></a> to see the name and description of the available <a href="https://sienna-platform.github.io/PowerSystems.jl/stable/reference/public/#PowerSystems.System"><code>PowerSystems.System</code></a>s in the selected category, e.g, <a href="../../reference/public/#PowerSystemCaseBuilder.PSISystems"><code>PSISystems</code></a>:</p><pre><code class="language-julia hljs">show_systems(PSISystems)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌─────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │<span class="sgr1"> Name                                </span>│<span class="sgr1"> Descriptor                                                                                                                            </span>│
 ├─────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 118_bus_DA                          │ 118_bus_DA                                                                                                                            │
+│ 118_bus_RT                          │ 118_bus_RT                                                                                                                            │
 │ 2Area 5 Bus System                  │ PSI test system with two areas connected with an HVDC Line                                                                            │
 │ 5_bus_hydro_ed_sys                  │ 5-Bus hydro economic dispatch data                                                                                                    │
 │ 5_bus_hydro_ed_sys_with_targets     │ 5-Bus hydro economic dispatch data with energy targets                                                                                │
@@ -37,6 +39,7 @@ SPISystems</code></pre><p>Choose a category, or explore the <a href="../../refer
 │ modified_RTS_GMLC_realization_sys   │ Modified RTS-GMLC Full system for real-time simulations\n            with modifications to reserve definitions to improve feasibility │
 │ sys10_pjm_ac_dc                     │ 10-bus system (duplicate 5-bus PJM) with 4-DC bus system                                                                              │
 │ two_area_pjm_DA                     │ 2 Area 5-Bus system                                                                                                                   │
+│ two_area_pjm_DA_off_area_load       │ 2 Area 5-Bus system with a StandardLoad in Area2 that Area1 owns                                                                      │
 └─────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</code></pre><h2 id="Build"><a class="docs-heading-anchor" href="#Build">Build</a><a id="Build-1"></a><a class="docs-heading-anchor-permalink" href="#Build" title="Permalink"></a></h2><p>Finally, use <a href="../../reference/public/#PowerSystemCaseBuilder.build_system"><code>build_system</code></a> to load your selected system:</p><pre><code class="language-julia hljs">sys = build_system(PSISystems, &quot;5_bus_hydro_ed_sys&quot;)</code></pre><table>
   <thead>
     <tr class = "title">
@@ -55,10 +58,6 @@ SPISystems</code></pre><p>Choose a category, or explore the <a href="../../refer
     <tr class = "dataRow">
       <td style = "text-align: left;">Description</td>
       <td style = "text-align: left;"></td>
-    </tr>
-    <tr class = "dataRow">
-      <td style = "text-align: left;">System Units Base</td>
-      <td style = "text-align: left;">SYSTEM_BASE</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: left;">Base Power</td>
@@ -119,20 +118,20 @@ SPISystems</code></pre><p>Choose a category, or explore the <a href="../../refer
       <td style = "text-align: left;">2</td>
     </tr>
     <tr class = "dataRow">
-      <td style = "text-align: left;">PowerLoad</td>
-      <td style = "text-align: left;">3</td>
+      <td style = "text-align: left;">OnlineReserve{ReserveUp, NaturalUnit}</td>
+      <td style = "text-align: left;">1</td>
     </tr>
     <tr class = "dataRow">
-      <td style = "text-align: left;">TapTransformer</td>
-      <td style = "text-align: left;">2</td>
+      <td style = "text-align: left;">PowerLoad</td>
+      <td style = "text-align: left;">3</td>
     </tr>
     <tr class = "dataRow">
       <td style = "text-align: left;">ThermalStandard</td>
       <td style = "text-align: left;">5</td>
     </tr>
     <tr class = "dataRow">
-      <td style = "text-align: left;">VariableReserve{ReserveUp}</td>
-      <td style = "text-align: left;">1</td>
+      <td style = "text-align: left;">TwoWindingTransformer</td>
+      <td style = "text-align: left;">2</td>
     </tr>
   </tbody>
 </table>
@@ -154,10 +153,10 @@ SPISystems</code></pre><p>Choose a category, or explore the <a href="../../refer
     </tr>
     <tr class = "columnLabelRow">
       <th style = "text-align: left;">String</th>
+      <th style = "text-align: left;">InfraStore.OwnerCategory</th>
       <th style = "text-align: left;">String</th>
       <th style = "text-align: left;">String</th>
-      <th style = "text-align: left;">String</th>
-      <th style = "text-align: left;">String</th>
+      <th style = "text-align: left;">Dates.DateTime</th>
       <th style = "text-align: left;">Dates.CompoundPeriod</th>
       <th style = "text-align: left;">Int64</th>
       <th style = "text-align: left;">Int64</th>
@@ -245,10 +244,10 @@ SPISystems</code></pre><p>Choose a category, or explore the <a href="../../refer
     </tr>
     <tr class = "columnLabelRow">
       <th style = "text-align: left;">String</th>
+      <th style = "text-align: left;">InfraStore.OwnerCategory</th>
       <th style = "text-align: left;">String</th>
       <th style = "text-align: left;">String</th>
-      <th style = "text-align: left;">String</th>
-      <th style = "text-align: left;">String</th>
+      <th style = "text-align: left;">Dates.DateTime</th>
       <th style = "text-align: left;">Dates.CompoundPeriod</th>
       <th style = "text-align: left;">Int64</th>
       <th style = "text-align: left;">Dates.CompoundPeriod</th>
@@ -331,4 +330,4 @@ SPISystems</code></pre><p>Choose a category, or explore the <a href="../../refer
     </tr>
   </tbody>
 </table>
-<h2 id="Next-Steps"><a class="docs-heading-anchor" href="#Next-Steps">Next Steps</a><a id="Next-Steps-1"></a><a class="docs-heading-anchor-permalink" href="#Next-Steps" title="Permalink"></a></h2><p>Refer to the <a href="https://sienna-platform.github.io/PowerSystems.jl/stable/"><code>PowerSystems.jl</code></a> documentation for how to modify the test system or build your own, and the <a href="https://sienna-platform.github.io/PowerSimulations.jl/stable/"><code>PowerSimulations.jl</code></a> and <a href="https://sienna-platform.github.io/PowerSimulationsDynamics.jl/stable/"><code>PowerSimulationsDynamics.jl</code></a> documentation for how to set up and run simulations.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../">« Welcome</a><a class="docs-footer-nextpage" href="../add_a_system/">Add a <code>System</code> to the Catalog »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 21 December 2026 17:56">Monday 21 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+<h2 id="Next-Steps"><a class="docs-heading-anchor" href="#Next-Steps">Next Steps</a><a id="Next-Steps-1"></a><a class="docs-heading-anchor-permalink" href="#Next-Steps" title="Permalink"></a></h2><p>Refer to the <a href="https://sienna-platform.github.io/PowerSystems.jl/stable/"><code>PowerSystems.jl</code></a> documentation for how to modify the test system or build your own, and the <a href="https://sienna-platform.github.io/PowerSimulations.jl/stable/"><code>PowerSimulations.jl</code></a> and <a href="https://sienna-platform.github.io/PowerSimulationsDynamics.jl/stable/"><code>PowerSimulationsDynamics.jl</code></a> documentation for how to set up and run simulations.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../">« Welcome</a><a class="docs-footer-nextpage" href="../add_a_system/">Add a <code>System</code> to the Catalog »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 21 December 2026 18:17">Monday 21 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
