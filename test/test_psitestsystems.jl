@@ -126,3 +126,23 @@ _plant_limit(limits) = limits.max
     @test length(PSY.get_associated_components(rts, plant)) == 4
     @test isnothing(PSY.get_output_active_power_limits(plant))
 end
+
+@testset "c_sys5_uc_import_export has the source and its offers" begin
+    # The first build is fresh and the second one is read from the cache.
+    for force_build in (true, false)
+        sys = build_system(PSITestSystems, "c_sys5_uc_import_export"; force_build)
+        source = only(PSY.get_components(PSY.Source, sys))
+        @test PSY.get_name(source) == "source"
+        @test PSY.get_name(PSY.get_bus(source)) == "nodeC"
+        @test PSY.get_active_power_limits(source, u"CU") == (min = -2.0, max = 2.0)
+        cost = PSY.get_operation_cost(source)
+        @test cost isa PSY.ImportExportCost
+        @test PSY.get_energy_import_weekly_limit(cost) == 1e6
+        @test PSY.get_energy_export_weekly_limit(cost) == 1e6
+        breakpoints = [0.0, 100.0, 105.0, 120.0, 200.0]
+        import_curve = PSY.make_import_curve(breakpoints, [5.0, 10.0, 20.0, 40.0])
+        export_curve = PSY.make_export_curve(breakpoints, [12.0, 8.0, 4.0, 1.0])
+        @test isequal(PSY.get_import_offer_curves(cost), import_curve)
+        @test isequal(PSY.get_export_offer_curves(cost), export_curve)
+    end
+end
