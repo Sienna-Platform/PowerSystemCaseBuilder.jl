@@ -3564,6 +3564,44 @@ function build_c_sys5_uc_phase_shifter(;
     return sys
 end
 
+# c_sys5_uc with an import/export source at bus "nodeC".
+function build_c_sys5_uc_import_export(;
+    add_forecasts,
+    raw_data,
+    sys_kwargs...,
+)
+    sys = _build_c_sys5_uc_base(add_forecasts, raw_data, sys_kwargs)
+    source = PSY.Source(;
+        name = "source",
+        available = true,
+        bus = PSY.get_component(PSY.ACBus, sys, "nodeC"),
+        active_power_setpoint = 0.0,
+        reactive_power_setpoint = 0.0,
+        active_power_limits = (min = -2.0, max = 2.0),
+        reactive_power_limits = (min = -2.0, max = 2.0),
+        R_th = 0.01,
+        X_th = 0.02,
+        internal_voltage = 1.0,
+        internal_angle = 0.0,
+        base_power = 100.0,
+        operation_cost = PSY.ImportExportCost(;
+            import_offer_curves = PSY.make_import_curve(
+                [0.0, 100.0, 105.0, 120.0, 200.0],
+                [5.0, 10.0, 20.0, 40.0],
+            ),
+            export_offer_curves = PSY.make_export_curve(
+                [0.0, 100.0, 105.0, 120.0, 200.0],
+                [12.0, 8.0, 4.0, 1.0],
+            ),
+            energy_import_weekly_limit = 1e6,
+            energy_export_weekly_limit = 1e6,
+        ),
+        input_basis = u"CU",
+    )
+    PSY.add_component!(sys, source)
+    return sys
+end
+
 function build_c_sys5_uc_non_spin(;
     add_forecasts,
     add_single_time_series,
