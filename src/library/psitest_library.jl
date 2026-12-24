@@ -5890,15 +5890,6 @@ function build_c_sys5_bat_ems(;
                     component_base("active_power")...,
                 ),
             )
-            PSY.add_time_series!(
-                c_sys5_bat,
-                l,
-                PSY.SingleTimeSeries(
-                    "max_active_power",
-                    load_single_timeseries_DA[ix];
-                    component_base("active_power")...,
-                ),
-            )
         end
         for (ix, r) in enumerate(sorted_components(RenewableGen, c_sys5_bat))
             forecast_data = SortedDict{Dates.DateTime, TimeArray}()
@@ -5915,15 +5906,6 @@ function build_c_sys5_bat_ems(;
                     component_base("active_power")...,
                 ),
             )
-            PSY.add_time_series!(
-                c_sys5_bat,
-                r,
-                PSY.SingleTimeSeries(
-                    "max_active_power",
-                    ren_single_timeseries_DA[ix];
-                    component_base("active_power")...,
-                ),
-            )
         end
         for (ix, r) in enumerate(sorted_components(PSY.EnergyReservoirStorage, c_sys5_bat))
             forecast_data = SortedDict{Dates.DateTime, TimeArray}()
@@ -5937,15 +5919,6 @@ function build_c_sys5_bat_ems(;
                 Deterministic(
                     "storage_target",
                     reservoir_level_values(r, forecast_data);
-                    reservoir_level_labels(r)...,
-                ),
-            )
-            PSY.add_time_series!(
-                c_sys5_bat,
-                r,
-                PSY.SingleTimeSeries(
-                    "storage_target",
-                    reservoir_level_values(r, storage_target_single_ts_DA);
                     reservoir_level_labels(r)...,
                 ),
             )
@@ -5982,15 +5955,6 @@ function build_c_sys5_bat_ems(;
                 Deterministic(
                     "requirement",
                     requirement_in_mw(serv, forecast_data);
-                    RESERVE_REQUIREMENT...,
-                ),
-            )
-            PSY.add_time_series!(
-                c_sys5_bat,
-                serv,
-                PSY.SingleTimeSeries(
-                    "requirement",
-                    requirement_in_mw(serv, Reserve_single_ts);
                     RESERVE_REQUIREMENT...,
                 ),
             )
