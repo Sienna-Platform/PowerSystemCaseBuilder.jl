@@ -50,10 +50,18 @@ _build(name; kwargs...) = build_system(
     # A battery's level stays CU of its capacity, values unchanged.
     sys = _build("c_sys5_bat_ems"; add_forecasts = true)
     battery = first(get_components(EnergyReservoirStorage, sys))
-    ts = get_time_series(SingleTimeSeries, battery, "storage_target")
+    ts = get_time_series(Deterministic, battery, "storage_target")
     @test labels(ts) == (IS.CU, nothing, "energy", "storage_capacity")
-    @test get_time_series_values(SingleTimeSeries, battery, "storage_target") ≈
-          values(PSB.storage_target_single_ts_DA)
+    window = PSB.storage_target_DA[1][1]
+    @test get_time_series_values(Deterministic, battery, "storage_target";
+        start_time = timestamp(window)[1]) ≈ values(window)
+end
+
+@testset "c_sys5_bat_ems keeps one type for each series" begin
+    sys = _build("c_sys5_bat_ems"; add_forecasts = true, add_reserves = true)
+    counts = Dict(d["type"] => d["count"] for d in PSY.get_time_series_counts_by_type(sys))
+    @test counts["Deterministic"] > 0
+    @test !haskey(counts, "SingleTimeSeries")
 end
 
 @testset "Hydro pump test systems keep every reservoir an ENERGY reservoir" begin
