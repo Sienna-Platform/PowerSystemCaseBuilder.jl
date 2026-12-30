@@ -3143,7 +3143,7 @@ function build_sys_ramp_testing(; raw_data, kwargs...)
             ramp_limits = nothing,
             time_limits = nothing,
             operation_cost = ThermalGenerationCost(
-                CostCurve(QuadraticCurve(0.0, 14.0, 0.0)),
+                CostCurve(LinearCurve(14.0)),
                 0.0,
                 4.0,
                 2.0,
@@ -3166,7 +3166,7 @@ function build_sys_ramp_testing(; raw_data, kwargs...)
             ramp_limits = (up = 0.010625 * 2.0, down = 0.010625 * 2.0),
             time_limits = nothing,
             operation_cost = ThermalGenerationCost(
-                CostCurve(QuadraticCurve(0.0, 15.0, 0.0)),
+                CostCurve(LinearCurve(15.0)),
                 0.0,
                 1.5,
                 0.75,
@@ -5671,7 +5671,7 @@ function build_duration_test_sys(; raw_data, kwargs...)
             ramp_limits = nothing,
             time_limits = (up = 240.0, down = 120.0),
             operation_cost = ThermalGenerationCost(
-                CostCurve(QuadraticCurve(0.0, 14.0, 0.0)),
+                CostCurve(LinearCurve(14.0)),
                 0.0,
                 4.0,
                 2.0,
@@ -5695,7 +5695,7 @@ function build_duration_test_sys(; raw_data, kwargs...)
             ramp_limits = nothing,
             time_limits = (up = 360.0, down = 240.0),
             operation_cost = ThermalGenerationCost(
-                CostCurve(QuadraticCurve(0.0, 15.0, 0.0)),
+                CostCurve(LinearCurve(15.0)),
                 0.0,
                 1.5,
                 0.75,
